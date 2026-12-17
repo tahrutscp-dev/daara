@@ -1,0 +1,17 @@
+{
+  "slug": "shadcn-ui",
+  "pack": "github",
+  "repo": "shadcn-ui/ui",
+  "launch_date": "2023-01-20",
+  "inputs": {
+    "repo_url": "https://github.com/shadcn-ui/ui",
+    "readme": "shadcn/ui is a set of accessible, customizable React components built with Radix UI and Tailwind CSS. Components are not installed as a dependency; you copy the source code into your project. This gives you full control over styling and behavior. Includes buttons, dialogs, dropdown menus, and other common interface elements. Designed for building high-quality design systems.",
+    "idea": "Instead of an npm package that hides its implementation, shadcn/ui distributes copy-paste components so developers own the code and can modify every detail. It pairs Radix primitives for accessibility with Tailwind for styling, giving a polished starting point that matches modern design sensibilities. The pitch is control and customization without rebuilding accessible components from scratch."
+  },
+  "outcome": {
+    "stars_total": 85000,
+    "as_of": "2026-12-15",
+    "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case. Launch date approximate to first public code release.",
+    "hook_note": "The copy-paste ownership model and beautiful, accessible defaults made it the go-to component starting point for React and Tailwind projects."
+  }
+}

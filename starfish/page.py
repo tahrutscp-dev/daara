@@ -1,0 +1,1234 @@
+"""Starfish by TAHRU run page (HTML, CSS, vanilla JS)."""
+
+import html
+import json
+
+from .config import DEFAULT_MODELS, PROVIDERS
+from .packs import list_packs
+
+FAVICON_HREF = (
+    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'"
+    "%20viewBox='0%200%20100%20100'%3E%3Cpolygon%20points='50,5%2061,35%2095,35"
+    "%2067,55%2079,90%2050,68%2021,90%2033,55%205,35%2039,35'%20fill='%23005ea8'/%3E%3C/svg%3E"
+)
+
+PACK_INPUT_DEFS = {
+    "github": [
+        {
+            "name": "repo_url",
+            "label": "Repository URL",
+            "type": "text",
+            "placeholder": "https://github.com/you/your-repo",
+        },
+        {
+            "name": "readme",
+            "label": "README text",
+            "type": "textarea",
+            "rows": 8,
+            "placeholder": "Paste your README here. The agents read it the way a visitor would.",
+        },
+        {
+            "name": "idea",
+            "label": "The idea in one paragraph",
+            "type": "textarea",
+            "rows": 3,
+            "placeholder": "One paragraph: what it is, who it is for, why now.",
+        },
+    ],
+}
+
+
+def register_pack_input_defs(slug, defs):
+    """Register run-page field definitions for a pack (private side)."""
+    PACK_INPUT_DEFS[slug] = list(defs)
+
+
+def _resolve_field_defs(slug, registry_fields):
+    """Return field definitions for a pack, preferring registry order if present."""
+    default_defs = PACK_INPUT_DEFS.get(slug, [])
+    if not registry_fields:
+        return default_defs
+
+    resolved = []
+    for raw in registry_fields:
+        if isinstance(raw, dict):
+            name = raw.get("name") or raw.get("id") or raw.get("key")
+        else:
+            name = raw
+
+        if not name:
+            continue
+
+        match = next((defn for defn in default_defs if defn.get("name") == name), None)
+        if match is not None:
+            resolved.append(match)
+            continue
+
+        textarea_names = {
+            "description",
+            "synopsis",
+            "chapter_text",
+            "pitch",
+            "post_text",
+            "readme",
+            "idea",
+            "media_description",
+        }
+        resolved.append(
+            {
+                "name": name,
+                "label": name.replace("_", " ").title(),
+                "type": "textarea" if name in textarea_names else "text",
+                "placeholder": "",
+            }
+        )
+
+    return resolved
+
+
+def render_run_page(demo_only: bool = False) -> str:
+    """Return the full HTML document for the Starfish run page."""
+    packs = list_packs()
+
+    selected_slug = "github"
+    if packs and not any(pack.slug == "github" for pack in packs):
+        selected_slug = packs[0].slug
+
+    selected_display = "GitHub"
+
+    pack_options_parts = []
+    pack_display_names = {}
+    for pack in packs:
+        slug = pack.slug
+        display_name = pack.display_name
+        description = pack.description
+
+        if slug == selected_slug:
+            selected_display = display_name
+
+        checked_attr = " checked" if slug == selected_slug else ""
+        pack_display_names[slug] = display_name
+
+        pack_options_parts.append(
+            f'<label class="pack-card"><input type="radio" name="pack" value="{html.escape(slug)}"{checked_attr}>'
+            f'<span class="pack-name">{html.escape(display_name)}'
+            + (" <span class=\"pro-badge\">Pro</span>" if slug != "github" else "") + "</span>"
+            + f'<span class="pack-desc">{html.escape(description)}</span>'
+            f"</label>"
+        )
+    pack_options_html = "\n".join(pack_options_parts)
+
+    pack_field_map = {}
+    pack_inputs_parts = []
+    for pack in packs:
+        slug = pack.slug
+        display_name = pack.display_name
+        registry_fields = getattr(pack, "input_fields", None)
+        field_defs = _resolve_field_defs(slug, registry_fields)
+        field_map = []
+        fields_html = []
+
+        for field_def in field_defs:
+            name = field_def["name"]
+            field_id = field_def.get("id", name)
+            label = field_def.get("label", name.replace("_", " ").title())
+            field_type = field_def.get("type", "text")
+            placeholder = field_def.get("placeholder", "")
+            rows = field_def.get("rows", 3)
+
+            escaped_field_id = html.escape(field_id)
+            escaped_name = html.escape(name)
+            escaped_label = html.escape(label)
+            escaped_placeholder = html.escape(placeholder)
+
+            example = placeholder[4:].strip() if placeholder.lower().startswith("e.g.") else placeholder
+            if not example:
+                example = f"Demo example for {label.lower()}"
+            ro = " readonly" if demo_only else ""
+            val = html.escape(example) if demo_only else ""
+            if field_type == "textarea":
+                fields_html.append(
+                    f'<label class="field" for="{escaped_field_id}">'
+                    f'<span class="field-label">{escaped_label}</span>'
+                    f'<textarea id="{escaped_field_id}" name="{escaped_name}" rows="{rows}" placeholder="{escaped_placeholder}"{ro}>{val}</textarea>'
+                    f"</label>"
+                )
+            else:
+                fields_html.append(
+                    f'<label class="field" for="{escaped_field_id}">'
+                    f'<span class="field-label">{escaped_label}</span>'
+                    f'<input type="text" id="{escaped_field_id}" name="{escaped_name}" placeholder="{escaped_placeholder}" value="{val}"{ro}>'
+                    f"</label>"
+                )
+
+            field_map.append({"name": name, "id": field_id})
+
+        pack_field_map[slug] = field_map
+
+        hidden_attr = "" if slug == selected_slug else " hidden"
+        hint = html.escape(
+            f"Give the agents at least one input for the {display_name} pack. More signal, sharper prediction."
+        )
+        pack_inputs_parts.append(
+            f'<div class="pack-inputs" id="inputs_{html.escape(slug)}"{hidden_attr}>'
+            f'{"".join(fields_html)}'
+            f'<p class="hint">{hint}</p>'
+            f"</div>"
+        )
+
+    pack_inputs_html = "\n".join(pack_inputs_parts)
+
+    provider_labels = {
+        "deepseek": "DeepSeek",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openai-compatible": "OpenAI-compatible",
+    }
+    provider_options_parts = []
+    for provider in PROVIDERS:
+        selected_attr = " selected" if provider == "deepseek" else ""
+        value = html.escape(provider)
+        label = html.escape(provider_labels.get(provider, provider))
+        provider_options_parts.append(f'<option value="{value}"{selected_attr}>{label}</option>')
+    provider_options_html = "\n".join(provider_options_parts)
+
+    default_model_value = html.escape(DEFAULT_MODELS.get("deepseek", ""))
+    model_defaults_json = json.dumps(DEFAULT_MODELS).replace("</", "<\\/")
+    pack_display_names_json = json.dumps(pack_display_names).replace("</", "<\\/")
+    pack_field_map_json = json.dumps(pack_field_map).replace("</", "<\\/")
+    initial_inputs_heading = html.escape(f"{selected_display} inputs")
+
+    page = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starfish by TAHRU</title>
+  <link rel="icon" href="__FAVICON_HREF__">
+  <style>
+    :root {
+      --accent: #005ea8;
+      --ink: #1c2530;
+      --muted: #536171;
+      --surface: #eef3f7;
+      --border: #d5dee6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: #fff;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+      background: #fff;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0 18px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .tagline {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .section-label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .pack-card {
+      position: relative;
+      display: block;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pack-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pack-card:has(input:checked) {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 94, 168, 0.16);
+    }
+
+    .pack-card:focus-within {
+      outline: 2px solid rgba(0, 94, 168, 0.45);
+      outline-offset: 1px;
+    }
+
+    .pack-card-disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+      background: #f5f7f9;
+    }
+
+    .pack-name {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pack-desc {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .coming-soon {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--muted);
+      color: #fff;
+      font-size: 0.78rem;
+      vertical-align: middle;
+    }
+
+    .field {
+      display: block;
+      margin: 14px 0;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    input:disabled,
+    textarea:disabled,
+    select:disabled {
+      background: #f5f7f9;
+      color: #788692;
+      cursor: not-allowed;
+    }
+
+    .hint,
+    .note {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 16px 0;
+      font-weight: 600;
+    }
+
+    .run-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button.primary {
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .demo-badge {
+      display: inline-block;
+      margin-left: 10px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #progress {
+      display: flex;
+      align-items: center;
+      margin-top: 16px;
+      color: var(--ink);
+    }
+
+    .alert-error {
+      border: 1px solid #b00020;
+      background: #fff1f2;
+      color: #8f0018;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-weight: 600;
+    }
+
+    #result {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 18px;
+      background: #fff;
+    }
+
+    .demo-stamp {
+      background: #fff8e1;
+      border: 1px solid #f0c94a;
+      color: #7a5c00;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .chart {
+      width: 100%;
+      height: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chart text {
+      font-family: inherit;
+    }
+
+    .chart .chart-tick {
+      fill: var(--muted);
+      font-size: 11px;
+    }
+
+    .chart .axis-label {
+      fill: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chart .chart-point-label {
+      fill: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    blockquote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 10px 10px 0;
+    }
+
+    ol {
+      padding-left: 20px;
+    }
+
+    .metadata {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    textarea[readonly] {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .byline {
+      font-weight: 600;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .site-nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 0.125rem;
+    }
+
+    .site-nav a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .site-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <polygon points="50,5 61,35 95,35 67,55 79,90 50,68 21,90 33,55 5,35 39,35" fill="#005ea8"></polygon>
+      </svg>
+      <div>
+        <h1>Starfish by TAHRU</h1>
+        <p class="tagline">Predict whether something will go viral, before you publish it. Hundreds of AI agents play out the reaction over seven simulated days in minutes.</p>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="/">Home</a>
+          <a href="/run">Run</a>
+          <a href="/backtests">Backtests</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="pack-heading">
+        <h2 id="pack-heading">Choose a scenario pack</h2>
+        <div class="pack-grid" role="radiogroup" aria-label="Scenario pack">
+__PACK_OPTIONS__
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">__INITIAL_INPUTS_HEADING__</h2>
+__PACK_INPUTS__
+      </section>
+
+      <section class="card" aria-labelledby="simulation-heading">
+        <h2 id="simulation-heading">Simulation settings</h2>
+
+        <label class="field" for="agent_count">
+          <span class="field-label">Agents</span>
+          <select id="agent_count" name="agent_count">
+            <option value="100" selected>100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+          </select>
+          <span class="hint">More agents, steadier curve, higher provider cost.</span>
+        </label>
+
+        <label class="field" for="provider">
+          <span class="field-label">Provider</span>
+          <select id="provider" name="provider">
+__PROVIDER_OPTIONS__
+          </select>
+        </label>
+
+        <label class="field" for="model">
+          <span class="field-label">Model</span>
+          <input type="text" id="model" name="model" value="__DEFAULT_MODEL_VALUE__" autocomplete="off">
+        </label>
+
+        <div class="field" id="base_url_wrapper" hidden>
+          <label for="base_url">
+            <span class="field-label">Base URL</span>
+          </label>
+          <input type="text" id="base_url" name="base_url" placeholder="https://your-endpoint.example/v1" autocomplete="off">
+        </div>
+
+        <label class="field" for="api_key">
+          <span class="field-label">Your provider API key</span>
+          <input type="password" id="api_key" name="api_key" autocomplete="off">
+          <span class="note">Your key, used for this run only, never stored.</span>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="demo" name="demo">
+          <span>Demo mode — mock provider, no key needed. The result is stamped DEMO and is not a real prediction.</span>
+        </label>
+
+        <div class="run-row">
+          <button type="button" id="run_button" class="primary">Run simulation</button>
+          <span id="demo_badge" class="demo-badge" hidden>DEMO</span>
+        </div>
+
+        <div id="progress" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="progress_status">Starting run…</span>
+        </div>
+
+        <div id="error" class="alert-error" role="alert" hidden></div>
+      </section>
+
+      <section id="result" hidden aria-labelledby="result-heading">
+        <div id="demo_stamp" class="demo-stamp" hidden>DEMO — mock provider output, not a real prediction.</div>
+
+        <h2 id="result-heading" tabindex="-1">Predicted curve — Stars</h2>
+        <div id="chart" class="chart"></div>
+
+        <h2>Top viral hook</h2>
+        <p id="hook"></p>
+
+        <h2>Top three changes</h2>
+        <ol id="top_changes"></ol>
+
+        <h2>The comment most likely to kill it</h2>
+        <blockquote id="killer_comment"></blockquote>
+
+        <p id="metadata" class="metadata"></p>
+
+        <h2>Share summary</h2>
+        <textarea id="share_summary" rows="5" readonly></textarea>
+        <div class="run-row">
+          <button type="button" id="copy_button" class="primary">Copy summary</button>
+        </div>
+        <div id="share_links" class="share-links"></div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="byline">W. T. McKnight, FRTSA, TAHRU</div>
+      <div>Open source runs on your own key. Starfish covers zero AI costs on self-hosted runs.</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ACCENT = "#005ea8";
+      const MUTED = "#536171";
+      const BORDER = "#d5dee6";
+
+      const providerEl = document.getElementById('provider');
+      const modelEl = document.getElementById('model');
+      const baseUrlWrapper = document.getElementById('base_url_wrapper');
+      const baseUrlEl = document.getElementById('base_url');
+      const apiKeyEl = document.getElementById('api_key');
+      const demoCheckbox = document.getElementById('demo');
+      const demoBadge = document.getElementById('demo_badge');
+      const runButton = document.getElementById('run_button');
+      const progressEl = document.getElementById('progress');
+      const progressStatus = document.getElementById('progress_status');
+      const errorEl = document.getElementById('error');
+      const resultEl = document.getElementById('result');
+      const demoStamp = document.getElementById('demo_stamp');
+      const hookEl = document.getElementById('hook');
+      const topChangesEl = document.getElementById('top_changes');
+      const killerCommentEl = document.getElementById('killer_comment');
+      const metadataEl = document.getElementById('metadata');
+      const chartEl = document.getElementById('chart');
+      const shareSummaryEl = document.getElementById('share_summary');
+      const copyButton = document.getElementById('copy_button');
+      const resultHeadingEl = document.getElementById('result-heading');
+
+      const MODEL_DEFAULTS = __MODEL_DEFAULTS_JSON__;
+      const PACK_DISPLAY_NAMES = __PACK_DISPLAY_NAMES_JSON__;
+      const PACK_FIELD_MAP = __PACK_FIELD_MAP_JSON__;
+
+      const packRadios = Array.from(document.querySelectorAll('input[name="pack"]'));
+      const packInputFields = Array.from(document.querySelectorAll('.pack-inputs input, .pack-inputs textarea, .pack-inputs select'));
+      const packInputSections = Array.from(document.querySelectorAll('.pack-inputs'));
+      const packRadioInitialDisabled = new Map(packRadios.map((el) => [el, el.disabled]));
+
+      let runSnapshot = null;
+      let pollTimer = null;
+      let pollStarted = 0;
+      let consecutivePollErrors = 0;
+      const POLL_INTERVAL_MS = 1500;
+      const POLL_TIMEOUT_MS = 600000;
+      const MAX_POLL_ERRORS = 3;
+
+      function showError(message) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+
+      function hideError() {
+        errorEl.textContent = "";
+        errorEl.hidden = true;
+      }
+
+      function setProgress(message) {
+        progressStatus.textContent = message || "";
+        progressEl.hidden = false;
+      }
+
+      function getSelectedPack() {
+        const selected = document.querySelector('input[name="pack"]:checked');
+        return selected ? selected.value : "github";
+      }
+
+      function updatePackInputs() {
+        const pack = getSelectedPack();
+        const display = PACK_DISPLAY_NAMES[pack] || pack;
+        document.getElementById('inputs-heading').textContent = display + " inputs";
+        packInputSections.forEach((section) => {
+          section.hidden = section.id !== ("inputs_" + pack);
+        });
+      }
+
+      function syncProvider() {
+        const provider = providerEl.value;
+        modelEl.value = MODEL_DEFAULTS[provider] || "";
+        baseUrlWrapper.hidden = provider !== "openai-compatible";
+      }
+
+      function syncDemoFields() {
+        const demo = demoCheckbox.checked;
+        providerEl.disabled = demo;
+        modelEl.disabled = demo;
+        baseUrlEl.disabled = demo;
+        apiKeyEl.disabled = demo;
+        demoBadge.hidden = !demo;
+      }
+
+      function setRunControlsDisabled(disabled) {
+        packRadios.forEach((radio) => {
+          radio.disabled = disabled;
+        });
+        packInputFields.forEach((field) => {
+          field.disabled = disabled;
+        });
+        document.getElementById('agent_count').disabled = disabled;
+        providerEl.disabled = disabled;
+        modelEl.disabled = disabled;
+        baseUrlEl.disabled = disabled;
+        apiKeyEl.disabled = disabled;
+        demoCheckbox.disabled = disabled;
+
+        if (!disabled) {
+          packRadios.forEach((radio) => {
+            radio.disabled = packRadioInitialDisabled.get(radio);
+          });
+          syncDemoFields();
+        }
+      }
+
+      providerEl.addEventListener('change', syncProvider);
+      demoCheckbox.addEventListener('change', syncDemoFields);
+
+      const demoQuery = new URLSearchParams(window.location.search);
+      if (demoQuery.get('demo') === '1') {
+        demoCheckbox.checked = true;
+        if (typeof syncDemoFields === 'function') {
+          syncDemoFields();
+        }
+      }
+      packRadios.forEach((radio) => radio.addEventListener('change', updatePackInputs));
+
+      providerEl.dispatchEvent(new Event('change'));
+      syncDemoFields();
+      updatePackInputs();
+
+      function getCurvePoints(curve) {
+        if (!Array.isArray(curve)) return [];
+        const out = [];
+        for (const item of curve) {
+          let day = null;
+          let stars = null;
+          if (Array.isArray(item)) {
+            day = Number(item[0]);
+            stars = Number(item[1]);
+          } else if (item && typeof item === 'object') {
+            day = Number(item.day !== undefined ? item.day : item[0]);
+            stars = Number(
+              item.value !== undefined && item.value !== null
+                ? item.value
+                : (item.stars !== undefined && item.stars !== null ? item.stars : item[1])
+            );
+          }
+          if (Number.isFinite(day) && Number.isFinite(stars)) {
+            out.push([day, stars]);
+          }
+        }
+        return out;
+      }
+
+      function smoothPath(points) {
+        if (!points.length) return "";
+        let d = "M " + points[0].x + " " + points[0].y;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = i > 0 ? points[i - 1] : points[i];
+          const p1 = points[i];
+          const p2 = points[i + 1];
+          const p3 = i + 2 < points.length ? points[i + 2] : p2;
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          d += " C " + cp1x + " " + cp1y + ", " + cp2x + " " + cp2y + ", " + p2.x + " " + p2.y;
+        }
+        return d;
+      }
+
+      function formatChartNumber(value) {
+        return Number(value.toFixed(2)).toString();
+      }
+
+      function buildChartSVG(points, curveLabel) {
+        const W = 640;
+        const H = 320;
+        const padL = 50;
+        const padR = 16;
+        const padT = 18;
+        const padB = 46;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+
+        const maxStars = points.length ? points.reduce((max, p) => Math.max(max, p[1]), 0) : 0;
+        const yMax = maxStars > 0 ? Math.max(1, Math.ceil(maxStars * 1.08)) : 1;
+        const xMin = 1;
+        const xMax = 7;
+        const label = curveLabel || "Stars";
+
+        const xFor = (day) => padL + ((day - xMin) / (xMax - xMin)) * innerW;
+        const yFor = (stars) => padT + innerH - (stars / yMax) * innerH;
+        const chartPoints = points.map((p) => ({
+          x: xFor(p[0]),
+          y: yFor(p[1]),
+          day: p[0],
+          stars: p[1]
+        }));
+
+        const parts = [];
+        parts.push('<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Predicted curve chart">');
+        parts.push('<rect x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '" fill="#fbfdfe" stroke="' + BORDER + '" />');
+
+        for (let i = 0; i <= 5; i++) {
+          const value = (yMax / 5) * i;
+          const y = yFor(value);
+          parts.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + BORDER + '" stroke-width="1" />');
+          parts.push('<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" class="chart-tick">' + formatChartNumber(value) + '</text>');
+        }
+
+        [1, 3, 7].forEach((day) => {
+          const x = xFor(day);
+          parts.push('<line x1="' + x + '" y1="' + (padT + innerH) + '" x2="' + x + '" y2="' + (padT + innerH + 5) + '" stroke="' + MUTED + '" />');
+          parts.push('<text x="' + x + '" y="' + (padT + innerH + 20) + '" text-anchor="middle" class="chart-tick">' + day + '</text>');
+        });
+
+        parts.push('<text x="' + (padL - 30) + '" y="' + (padT + innerH / 2) + '" text-anchor="middle" transform="rotate(-90 ' + (padL - 30) + ' ' + (padT + innerH / 2) + ')" class="axis-label">' + label + '</text>');
+        parts.push('<text x="' + (padL + innerW / 2) + '" y="' + (H - 12) + '" text-anchor="middle" class="axis-label">Day</text>');
+
+        if (chartPoints.length > 0) {
+          if (chartPoints.length > 1) {
+            parts.push('<path d="' + smoothPath(chartPoints) + '" fill="none" stroke="' + ACCENT + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />');
+          }
+          chartPoints.forEach((p) => {
+            parts.push('<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="' + ACCENT + '" />');
+            parts.push('<text x="' + p.x + '" y="' + (p.y - 9) + '" text-anchor="middle" class="chart-point-label">' + p.stars + '</text>');
+          });
+        }
+
+        parts.push('</svg>');
+        return parts.join('');
+      }
+
+      function renderResult(result, demo, runId) {
+        const resultDemo = demo === true;
+        demoStamp.hidden = !resultDemo;
+        hookEl.textContent = result.hook || "";
+        killerCommentEl.textContent = result.killer_comment || "";
+
+        topChangesEl.textContent = "";
+        const topChanges = Array.isArray(result.top_changes) ? result.top_changes : [];
+        topChanges.forEach((change) => {
+          const li = document.createElement('li');
+          li.textContent = change;
+          topChangesEl.appendChild(li);
+        });
+
+        const metadata = result.metadata || {};
+        const curveLabel = metadata.curve_label || "Stars";
+        const curvePoints = getCurvePoints(result.curve);
+        chartEl.innerHTML = buildChartSVG(curvePoints, curveLabel);
+        resultHeadingEl.textContent = "Predicted curve — " + curveLabel;
+
+        const usage = result.usage || {};
+        const totalTokens = usage.total_tokens !== undefined && usage.total_tokens !== null
+          ? usage.total_tokens
+          : (usage.prompt_tokens || 0) + (usage.completion_tokens || 0);
+        let costValue = metadata.estimated_cost_usd;
+        if (costValue === undefined || costValue === null) costValue = result.estimated_cost;
+        if (costValue === undefined || costValue === null) costValue = result.cost;
+        if (costValue === undefined || costValue === null) costValue = usage.cost;
+        if (resultDemo && (costValue === undefined || costValue === null)) costValue = 0;
+        const costText = costValue === null || costValue === undefined
+          ? "cost unknown"
+          : "$" + Number(costValue).toFixed(4);
+
+        const providerName = metadata.provider || (runSnapshot && runSnapshot.provider) || providerEl.value;
+        const modelName = metadata.model || (runSnapshot && runSnapshot.model) || modelEl.value;
+        const agents = result.agent_count !== undefined && result.agent_count !== null
+          ? result.agent_count
+          : (runSnapshot ? runSnapshot.agent_count : null);
+        const packSlug = result.pack_slug || (runSnapshot && runSnapshot.pack) || "github";
+        const packDisplay = PACK_DISPLAY_NAMES[packSlug] || packSlug;
+        const seed = result.seed !== undefined && result.seed !== null ? result.seed : "";
+
+        metadataEl.textContent = packDisplay + " · " + agents + " agents · " + providerName + " · " + modelName + " · " + totalTokens.toLocaleString() + " tokens · " + costText + " · seed " + seed;
+
+        const curveLines = curvePoints.map((point) => "Day " + point[0] + ": " + point[1] + " " + curveLabel.toLowerCase()).join("\\n");
+        const topChangesLines = topChanges.map((change, index) => (index + 1) + ". " + change).join("\\n");
+        const killerLine = result.killer_comment ? "Killer comment: " + result.killer_comment : "";
+        shareSummaryEl.value = (result.hook || "") + "\\n" + curveLines + "\\n\\nTop three changes:\\n" + topChangesLines + "\\n\\n" + killerLine + "\\n\\nPredicted with Starfish by TAHRU" + (resultDemo ? " (DEMO)" : "");
+
+        const shareEl = document.getElementById('share_links');
+        if (shareEl && runId) {
+          const replayUrl = window.location.origin + "/runs/" + encodeURIComponent(runId) + "/replay";
+          const shareText = "Will it go viral? " + (result.hook || "") + " Simulation by Starfish by TAHRU" + (resultDemo ? " (demo)" : "");
+          shareEl.innerHTML = "<h2>Share this run</h2>"
+            + '<p><a href="' + replayUrl + '">Copy link: replay page</a> · '
+            + '<a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(replayUrl) + '">Share on X</a> · '
+            + '<a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(replayUrl) + '">Share on LinkedIn</a> · '
+            + '<a target="_blank" rel="noopener" href="https://www.reddit.com/submit?url=' + encodeURIComponent(replayUrl) + "&title=" + encodeURIComponent(shareText) + '">Share on Reddit</a> · '
+            + '<a href="/runs/' + encodeURIComponent(runId) + '/card.svg">Share card</a></p>'
+            + "<p>You click, you post. Nothing posts automatically.</p>";
+        }
+
+        resultEl.hidden = false;
+        resultHeadingEl.focus();
+      }
+
+      function finishRun() {
+        if (pollTimer) clearTimeout(pollTimer);
+        progressEl.hidden = true;
+        runButton.disabled = false;
+        setRunControlsDisabled(false);
+      }
+
+      function schedulePoll(runId) {
+        if (pollTimer) clearTimeout(pollTimer);
+        pollTimer = setTimeout(() => poll(runId), POLL_INTERVAL_MS);
+      }
+
+      async function poll(runId) {
+        if (Date.now() - pollStarted > POLL_TIMEOUT_MS) {
+          showError("Timed out after 10 minutes waiting for the simulation. Try fewer agents or demo mode.");
+          finishRun();
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/runs/" + encodeURIComponent(runId));
+          if (!response.ok) {
+            let detail = null;
+            try {
+              const errData = await response.json();
+              detail = errData.detail || errData.message || errData.error;
+            } catch (_) {
+              // ignore non-JSON error bodies
+            }
+            throw new Error(detail || "Server returned " + response.status + " while checking the run.");
+          }
+
+          const data = await response.json().catch(() => ({}));
+          consecutivePollErrors = 0;
+          const status = data.status;
+
+          if (status === "queued" || status === "running") {
+            const agentText = runSnapshot ? runSnapshot.agent_count : document.getElementById('agent_count').value;
+            setProgress("Simulating seven days with " + agentText + " agents…");
+            schedulePoll(runId);
+            return;
+          }
+
+          if (status === "done") {
+            renderResult(data.result || data, data.demo, runId);
+            finishRun();
+            return;
+          }
+
+          if (status === "failed") {
+            const detail = data.error || data.detail || data.message || "Simulation failed.";
+            showError(detail);
+            finishRun();
+            return;
+          }
+
+          const agentText = runSnapshot ? runSnapshot.agent_count : document.getElementById('agent_count').value;
+          setProgress("Simulating seven days with " + agentText + " agents…");
+          schedulePoll(runId);
+        } catch (err) {
+          consecutivePollErrors += 1;
+          if (consecutivePollErrors >= MAX_POLL_ERRORS) {
+            showError("Lost contact with the server while polling: " + (err.message || err));
+            finishRun();
+            return;
+          }
+          setProgress("Network hiccup; retrying…");
+          schedulePoll(runId);
+        }
+      }
+
+      async function runSimulation() {
+        const pack = getSelectedPack();
+        const fields = PACK_FIELD_MAP[pack] || [];
+        const inputs = {};
+        let nonEmptyInputs = 0;
+        fields.forEach((field) => {
+          const el = document.getElementById(field.id);
+          const value = el ? el.value.trim() : "";
+          inputs[field.name] = value;
+          if (value) nonEmptyInputs += 1;
+        });
+
+        const agentCount = parseInt(document.getElementById('agent_count').value, 10);
+        const provider = providerEl.value;
+        const model = modelEl.value.trim();
+        const baseUrl = baseUrlEl.value.trim();
+        const apiKey = apiKeyEl.value.trim();
+        const demo = demoCheckbox.checked;
+
+        hideError();
+        resultEl.hidden = true;
+
+        if (nonEmptyInputs === 0) {
+          showError("Give the agents at least one input for the " + (PACK_DISPLAY_NAMES[pack] || pack) + " pack.");
+          return;
+        }
+
+        if (!demo && !apiKey) {
+          showError("Add your provider API key, or switch to demo mode.");
+          return;
+        }
+
+        if (!demo && provider === "openai-compatible" && !baseUrl) {
+          showError("OpenAI-compatible providers need a base URL.");
+          return;
+        }
+
+        runSnapshot = {
+          pack: pack,
+          agent_count: agentCount,
+          provider: provider,
+          model: model,
+          demo: demo
+        };
+        runButton.disabled = true;
+        setRunControlsDisabled(true);
+        setProgress("Starting run…");
+        hideError();
+        resultEl.hidden = true;
+
+        const body = {
+          pack: pack,
+          inputs: inputs,
+          agent_count: agentCount,
+          provider: provider,
+          model: model,
+          base_url: baseUrl,
+          api_key: apiKey,
+          demo: demo
+        };
+
+        try {
+          const response = await fetch("/api/runs", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+
+          if (!response.ok) {
+            let detail = null;
+            try {
+              const errData = await response.json();
+              detail = errData.detail || errData.message || errData.error;
+            } catch (_) {
+              // ignore non-JSON error bodies
+            }
+            throw new Error(detail || "Server returned " + response.status + " for the run request.");
+          }
+
+          const created = await response.json().catch(() => ({}));
+          const runId = created.id || created.run_id || created.job_id;
+          apiKeyEl.value = "";
+
+          if (!runId) {
+            throw new Error("Run accepted but no run id was returned. Please try again.");
+          }
+
+          pollStarted = Date.now();
+          consecutivePollErrors = 0;
+          poll(runId);
+        } catch (err) {
+          showError(err.message || "Could not start the run.");
+          finishRun();
+        }
+      }
+
+      runButton.addEventListener('click', runSimulation);
+
+      copyButton.addEventListener('click', async () => {
+        const text = shareSummaryEl.value;
+        if (!text) return;
+
+        let copied = false;
+
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (_) {
+          try {
+            shareSummaryEl.removeAttribute('readonly');
+            shareSummaryEl.select();
+            copied = document.execCommand('copy');
+            shareSummaryEl.setAttribute('readonly', 'readonly');
+            if (document.activeElement && document.activeElement.select) {
+              document.activeElement.select();
+            }
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        copyButton.textContent = copied ? "Copied" : "Select and copy";
+        setTimeout(() => {
+          copyButton.textContent = "Copy summary";
+        }, 1500);
+      });
+    })();
+  </script>
+</body>
+</html>"""
+
+    page = (
+        page
+        .replace("__FAVICON_HREF__", FAVICON_HREF)
+        .replace("__PACK_OPTIONS__", pack_options_html)
+        .replace("__PROVIDER_OPTIONS__", provider_options_html)
+        .replace("__MODEL_DEFAULTS_JSON__", model_defaults_json)
+        .replace("__DEFAULT_MODEL_VALUE__", default_model_value)
+        .replace("__INITIAL_INPUTS_HEADING__", initial_inputs_heading)
+        .replace("__PACK_INPUTS__", pack_inputs_html)
+        .replace("__PACK_DISPLAY_NAMES_JSON__", pack_display_names_json)
+        .replace("__PACK_FIELD_MAP_JSON__", pack_field_map_json)
+    )
+    if demo_only:
+        page = page.replace(
+            '<input type="checkbox" id="demo" name="demo">',
+            '<input type="checkbox" id="demo" name="demo" checked disabled>')
+        page = page.replace('<select id="agent_count" name="agent_count">',
+                            '<select id="agent_count" name="agent_count" disabled>')
+        page = page.replace('<select id="provider" name="provider">',
+                            '<select id="provider" name="provider" disabled>')
+        page = page.replace('id="model" name="model"', 'id="model" name="model" readonly')
+        page = page.replace('id="api_key" name="api_key"', 'id="api_key" name="api_key" disabled')
+        page = page.replace(
+            '<h2 id="pack-heading">Choose a scenario pack</h2>',
+            '<h2 id="pack-heading">Choose a scenario pack</h2>'
+            '<p class="demo-only-note"><strong>Demo only.</strong> The fields are '
+            'filled in with our example and locked — just click Run. '
+            '<a href="/login">Sign in</a> for real runs with your own AI key.</p>')
+        page = page.replace('>Run simulation</button>', '>Run demo</button>')
+    return page

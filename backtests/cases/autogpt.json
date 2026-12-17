@@ -1,0 +1,17 @@
+{
+  "slug": "autogpt",
+  "pack": "github",
+  "repo": "Significant-Gravitas/AutoGPT",
+  "launch_date": "2023-03-30",
+  "inputs": {
+    "repo_url": "https://github.com/Significant-Gravitas/AutoGPT",
+    "readme": "AutoGPT is an experimental open-source application that attempts to make GPT-4 fully autonomous. It chains together language model thoughts to achieve a user-specified goal. It can search the web, read and write files, and execute code as it works through tasks. It uses long-term and short-term memory management to keep context. This is a proof of concept and not intended for production use.",
+    "idea": "AutoGPT is an experimental autonomous agent that takes a high-level goal and recursively breaks it into tasks, calling GPT-4 and external tools like web search, file storage, and code execution until the goal is complete or a step limit is reached. It is a proof of concept for fully autonomous LLM agents, with memory, prompt loops, and tool use, not a polished product. The hope is to explore what happens when an LLM can run itself with minimal human input."
+  },
+  "outcome": {
+    "stars_total": 170000,
+    "as_of": "2026-12-15",
+    "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "The demo loops of an agent reasoning out loud, searching the web, and writing its own prompts went viral on Twitter and drove a wave of agent experiments."
+  }
+}

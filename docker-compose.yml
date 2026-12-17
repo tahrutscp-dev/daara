@@ -1,0 +1,7 @@
+services:
+  starfish:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      STARFISH_API_KEY: ${STARFISH_API_KEY:-}

@@ -1,0 +1,17 @@
+{
+  "slug": "ollama",
+  "pack": "github",
+  "repo": "ollama/ollama",
+  "launch_date": "2023-07-06",
+  "inputs": {
+    "repo_url": "https://github.com/ollama/ollama",
+    "readme": "Run large language models locally with a single command. Install Ollama and use a short command to download and start a model. It uses llama.cpp to run quantized models efficiently on CPU or GPU. A local HTTP API exposes chat and embedding endpoints for developers. Models are pulled automatically from the Ollama library on first use.",
+    "idea": "Ollama makes running open-weights large language models on a laptop or desktop as easy as installing one binary and typing a short command. Instead of dealing with model weights, quantization settings, and serving code, developers get automatic model downloads, a simple CLI, and a local API that feels familiar. The goal is to remove the friction from local inference so more people can use LLMs without cloud dependencies."
+  },
+  "outcome": {
+    "stars_total": 155000,
+    "as_of": "2026-12-15",
+    "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "The polished one-command local model experience and broad model library made it a default tool for developers who wanted local inference without setup friction."
+  }
+}

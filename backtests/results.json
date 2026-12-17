@@ -1,0 +1,201 @@
+{
+  "generated_at": "2026-12-15T18:55:56.745161+00:00",
+  "provider": "deepseek",
+  "model": "mock",
+  "demo": true,
+  "stamp": "DEMO \u2014 mock provider, not a real prediction",
+  "agent_count": 100,
+  "seed": 42,
+  "cases": [
+    {
+      "slug": "autogpt",
+      "repo": "Significant-Gravitas/AutoGPT",
+      "pack": "github",
+      "launch_date": "2023-03-30",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 1500
+        },
+        {
+          "day": 3,
+          "value": 7000
+        },
+        {
+          "day": 7,
+          "value": 10000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 170000,
+      "outcome_as_of": "2026-12-15",
+      "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook_note": "The demo loops of an agent reasoning out loud, searching the web, and writing its own prompts went viral on Twitter and drove a wave of agent experiments.",
+      "top_changes": [
+        "Clarify the public demo example.",
+        "Add an explicit confidence disclaimer.",
+        "Tighten the tail-risk wording in week one."
+      ],
+      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+    },
+    {
+      "slug": "langchain",
+      "repo": "langchain-ai/langchain",
+      "pack": "github",
+      "launch_date": "2022-10-17",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 1900
+        },
+        {
+          "day": 3,
+          "value": 6300
+        },
+        {
+          "day": 7,
+          "value": 10000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 115000,
+      "outcome_as_of": "2026-12-15",
+      "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case. Launch date approximate to first public code release.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook_note": "The abstraction layer arrived just as engineers needed a common way to stitch together prompts, retrieval, memory, and tools, becoming the default framework for early LLM applications.",
+      "top_changes": [
+        "Clarify the public demo example.",
+        "Add an explicit confidence disclaimer.",
+        "Tighten the tail-risk wording in week one."
+      ],
+      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+    },
+    {
+      "slug": "ollama",
+      "repo": "ollama/ollama",
+      "pack": "github",
+      "launch_date": "2023-07-06",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 1000
+        },
+        {
+          "day": 3,
+          "value": 8700
+        },
+        {
+          "day": 7,
+          "value": 10000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 155000,
+      "outcome_as_of": "2026-12-15",
+      "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook_note": "The polished one-command local model experience and broad model library made it a default tool for developers who wanted local inference without setup friction.",
+      "top_changes": [
+        "Clarify the public demo example.",
+        "Add an explicit confidence disclaimer.",
+        "Tighten the tail-risk wording in week one."
+      ],
+      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+    },
+    {
+      "slug": "shadcn-ui",
+      "repo": "shadcn-ui/ui",
+      "pack": "github",
+      "launch_date": "2023-01-20",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 2900
+        },
+        {
+          "day": 3,
+          "value": 10000
+        },
+        {
+          "day": 7,
+          "value": 10000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 85000,
+      "outcome_as_of": "2026-12-15",
+      "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case. Launch date approximate to first public code release.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook_note": "The copy-paste ownership model and beautiful, accessible defaults made it the go-to component starting point for React and Tailwind projects.",
+      "top_changes": [
+        "Clarify the public demo example.",
+        "Add an explicit confidence disclaimer.",
+        "Tighten the tail-risk wording in week one."
+      ],
+      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+    },
+    {
+      "slug": "whisper",
+      "repo": "openai/whisper",
+      "pack": "github",
+      "launch_date": "2022-09-21",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 0
+        },
+        {
+          "day": 3,
+          "value": 4100
+        },
+        {
+          "day": 7,
+          "value": 10000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 78000,
+      "outcome_as_of": "2026-12-15",
+      "source_note": "Approximate public GitHub star count as of 2026-12-15; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook_note": "The model's accuracy and ease of use made it the default open speech-to-text tool, with many projects building on it.",
+      "top_changes": [
+        "Clarify the public demo example.",
+        "Add an explicit confidence disclaimer.",
+        "Tighten the tail-risk wording in week one."
+      ],
+      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+    }
+  ],
+  "summary": {
+    "count": 5,
+    "direction_matches": 5,
+    "mean_abs_pct_error_day7": null
+  }
+}

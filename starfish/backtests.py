@@ -12,6 +12,7 @@ from .providers import MockChatClient
 
 
 DEFAULT_CASES_DIR = Path("backtests/cases")
+PACKAGE_DEMO_CASES_DIR = Path(__file__).resolve().parent / "demo_cases"
 DEFAULT_RESULTS_PATH = Path("backtests/results.json")
 DEFAULT_REPORT_PATH = Path("backtests/REPORT.md")
 
@@ -608,10 +609,15 @@ DEMO_CASE_DISPLAY = {
 }
 
 
-def load_demo_cases(cases_dir: Path = DEFAULT_CASES_DIR) -> list[dict]:
+def load_demo_cases(cases_dir: Optional[Path] = None) -> list[dict]:
     cards: list[dict] = []
     for slug in DEMO_CASE_ORDER:
-        case_path = cases_dir / f"{slug}.json"
+        if cases_dir is not None:
+            case_path = cases_dir / f"{slug}.json"
+        else:
+            case_path = PACKAGE_DEMO_CASES_DIR / f"{slug}.json"
+            if not case_path.exists():
+                case_path = DEFAULT_CASES_DIR / f"{slug}.json"
         if not case_path.exists():
             continue
         with case_path.open("r", encoding="utf-8") as fh:
@@ -634,7 +640,7 @@ def load_demo_cases(cases_dir: Path = DEFAULT_CASES_DIR) -> list[dict]:
     return cards
 
 
-def demo_case_by_slug(slug: str, cases_dir: Path = DEFAULT_CASES_DIR) -> Optional[dict]:
+def demo_case_by_slug(slug: str, cases_dir: Optional[Path] = None) -> Optional[dict]:
     for card in load_demo_cases(cases_dir):
         if card["slug"] == slug:
             return card

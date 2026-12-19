@@ -5,6 +5,7 @@ import json
 
 from .config import DEFAULT_MODELS, PROVIDERS
 from .packs import list_packs
+from .share_card import render_share_links_html
 
 FAVICON_HREF = (
     "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'"
@@ -1232,3 +1233,316 @@ __PROVIDER_OPTIONS__
             '<a href="/login">Sign in</a> for real runs with your own AI key.</p>')
         page = page.replace('>Run simulation</button>', '>Run demo</button>')
     return page
+
+
+
+
+def render_demo_chooser_page(cases: list) -> str:
+    cards = []
+    for case in cases:
+        slug = html.escape(case.get("slug", ""), quote=True)
+        name = html.escape(case.get("name", ""), quote=True)
+        blurb = html.escape(case.get("blurb", ""), quote=True)
+        launch_year = html.escape(str(case.get("launch_year", "")), quote=True)
+        repo = html.escape(case.get("repo", ""), quote=True)
+        cards.append(
+            f"""
+            <a class="demo-case-card" href="/demo/{slug}">
+                <h2>{name}</h2>
+                <p>{blurb}</p>
+                <p class="meta">Launched {launch_year} · {repo}</p>
+                <span class="cta">Run this demo</span>
+            </a>
+            """
+        )
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Try the demo — Starfish by TAHRU</title>
+    <link rel="icon" href="{FAVICON_HREF}">
+    <style>
+        body {{ font-family: system-ui, sans-serif; color: #1c2530; margin: 0; background: #f7fafc; }}
+        a {{ color: #005ea8; }}
+        .site-nav {{ display: flex; gap: 1.25rem; padding: 1rem 2rem; background: #eef3f7; border-bottom: 1px solid #d5dee6; }}
+        .site-nav a {{ text-decoration: none; font-weight: 600; }}
+        main {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }}
+        h1 {{ font-size: 2rem; margin: 0.5rem 0; }}
+        .tagline {{ color: #536171; margin-top: 0; }}
+        .intro {{ color: #536171; max-width: 720px; }}
+        .demo-note {{ background: #eef3f7; border: 1px solid #d5dee6; border-radius: 14px; padding: 0.75rem 1rem; color: #536171; }}
+        .demo-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.5rem 0; }}
+        .demo-case-card {{ display: block; background: #ffffff; border: 1px solid #d5dee6; border-radius: 14px; padding: 1.25rem; text-decoration: none; color: #1c2530; }}
+        .demo-case-card:hover {{ border-color: #005ea8; }}
+        .demo-case-card h2 {{ margin: 0 0 0.5rem; font-size: 1.25rem; }}
+        .demo-case-card p {{ margin: 0.25rem 0; color: #536171; }}
+        .demo-case-card .meta {{ font-size: 0.9rem; }}
+        .demo-case-card .cta {{ display: inline-block; margin-top: 1rem; color: #005ea8; font-weight: 700; }}
+        footer {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; color: #536171; border-top: 1px solid #d5dee6; padding-top: 1rem; }}
+    </style>
+</head>
+<body>
+    <nav class="site-nav">
+        <a href="/">Home</a>
+        <a href="/run">Run</a>
+        <a href="/backtests">Backtests</a>
+    </nav>
+    <main>
+        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9" fill="#005ea8"></polygon>
+        </svg>
+        <h1>Starfish by TAHRU</h1>
+        <p class="tagline">Predict whether something will go viral, before you publish it.</p>
+        <h2>Try the demo — pick a launch</h2>
+        <p class="intro">Pick one of these launches. Starfish replays its first seven days in minutes, then shows the backtest: what it predicted against what actually happened.</p>
+        <p class="demo-note">DEMO — demo runs use a mock provider, no key needed, results are stamped DEMO.</p>
+        <div class="demo-grid">
+            {''.join(cards)}
+        </div>
+    </main>
+    <footer>W. T. McKnight, FRTSA, TAHRU</footer>
+</body>
+</html>"""
+
+
+def render_demo_result_page(result: dict | None, comparison: dict | None, run_id: str = "") -> str:
+    if not result:
+        return f"""<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo result not found — Starfish by TAHRU</title>
+    <link rel="icon" href="{FAVICON_HREF}">
+    <style>
+        body {{ font-family: system-ui, sans-serif; color: #1c2530; margin: 0; background: #f7fafc; }}
+        a {{ color: #005ea8; }}
+        .site-nav {{ display: flex; gap: 1.25rem; padding: 1rem 2rem; background: #eef3f7; border-bottom: 1px solid #d5dee6; }}
+        .site-nav a {{ text-decoration: none; font-weight: 600; }}
+        main {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }}
+        h1 {{ font-size: 2rem; margin: 0.5rem 0; }}
+        .tagline {{ color: #536171; margin-top: 0; }}
+        footer {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; color: #536171; border-top: 1px solid #d5dee6; padding-top: 1rem; }}
+    </style>
+</head>
+<body>
+    <nav class="site-nav">
+        <a href="/">Home</a>
+        <a href="/run">Run</a>
+        <a href="/backtests">Backtests</a>
+    </nav>
+    <main>
+        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9" fill="#005ea8"></polygon>
+        </svg>
+        <h1>Starfish by TAHRU</h1>
+        <p class="tagline">Predict whether something will go viral, before you publish it.</p>
+        <h2>Demo result not found</h2>
+        <p>The run may have expired.</p>
+        <p><a href="/run">Back to the demo chooser</a></p>
+    </main>
+    <footer>W. T. McKnight, FRTSA, TAHRU</footer>
+</body>
+</html>"""
+
+    comparison_name = ""
+    if comparison:
+        comparison_name = html.escape(comparison.get("name", ""), quote=True)
+    heading_name = comparison_name if comparison_name else "Your launch"
+
+    curve = result.get("curve", [])
+    curve_by_day = {}
+    for point in curve:
+        try:
+            day = int(point.get("day"))
+            value = point.get("value")
+            curve_by_day[day] = value
+        except (TypeError, ValueError):
+            continue
+
+    def curve_value(day: int) -> str:
+        value = curve_by_day.get(day)
+        if value is None:
+            return "—"
+        return html.escape(str(value), quote=True)
+
+    hook = html.escape(str(result.get("hook", "")), quote=True)
+    killer_comment = html.escape(str(result.get("killer_comment", "")), quote=True)
+
+    top_changes = result.get("top_changes", []) or []
+    top_changes_items = []
+    for change in top_changes:
+        top_changes_items.append(f"<li>{html.escape(str(change), quote=True)}</li>")
+
+    share_section = ""
+    if run_id:
+        safe_run_id = html.escape(run_id, quote=True)
+        share_links = render_share_links_html(result, f"/demo/result/{safe_run_id}")
+        share_section = f"""
+        <section class="card">
+            <h2>Share card</h2>
+            <img class="share-card" src="/runs/{safe_run_id}/card.svg" alt="Share card">
+            {share_links}
+        </section>"""
+
+    comparison_section = ""
+    if comparison is not None:
+        if comparison.get("pending"):
+            source_note = html.escape(str(comparison.get("source_note", "")), quote=True)
+            comparison_section = f"""
+            <section class="card" id="backtest-comparison">
+                <h2>Backtest — predicted vs what actually happened</h2>
+                <p>This is Starfish predicting its own launch. The prediction is published before launch and scored in public on day 1, 3 and 7. Outcome pending.</p>
+                <p>{source_note}</p>
+                <p><a href="/backtests">See all backtests</a></p>
+            </section>"""
+        else:
+            predicted_direction = html.escape(str(comparison.get("predicted_direction", "")), quote=True)
+            actual_direction = html.escape(str(comparison.get("actual_direction", "")), quote=True)
+            outcome_as_of = html.escape(str(comparison.get("outcome_as_of", "")), quote=True)
+            stars_total = comparison.get("stars_total")
+            stars_total_display = "—" if stars_total is None else html.escape(str(stars_total), quote=True)
+
+            predicted_curve = comparison.get("predicted_curve", []) or []
+            predicted_day7 = None
+            for point in predicted_curve:
+                try:
+                    if int(point.get("day")) == 7:
+                        predicted_day7 = point.get("value")
+                        break
+                except (TypeError, ValueError):
+                    continue
+            predicted_day7_display = "—" if predicted_day7 is None else html.escape(str(predicted_day7), quote=True)
+
+            direction_match = bool(comparison.get("direction_match"))
+            if direction_match:
+                verdict = "Direction match — Starfish called the direction right."
+            else:
+                verdict = "Direction miss — Starfish called the direction wrong."
+
+            curve_errors = comparison.get("curve_errors", []) or []
+            error_rows = []
+            for error in curve_errors:
+                day = html.escape(str(error.get("day", "")), quote=True)
+                predicted = error.get("predicted")
+                actual = error.get("actual")
+                pct_error = error.get("pct_error")
+                predicted_display = "—" if predicted is None else html.escape(str(predicted), quote=True)
+                actual_display = "—" if actual is None else html.escape(str(actual), quote=True)
+                pct_display = "—" if pct_error is None else html.escape(str(pct_error), quote=True)
+                error_rows.append(
+                    f"<tr><td>{day}</td><td>{predicted_display}</td><td>{actual_display}</td><td>{pct_display}</td></tr>"
+                )
+
+            error_table = ""
+            if error_rows:
+                error_table = f"""
+                <h3>Per-day predicted vs actual</h3>
+                <table>
+                    <thead><tr><th>Day</th><th>Predicted</th><th>Actual</th><th>Pct error</th></tr></thead>
+                    <tbody>{''.join(error_rows)}</tbody>
+                </table>"""
+
+            source_note = html.escape(str(comparison.get("source_note", "")), quote=True)
+            hook_note_raw = comparison.get("hook_note", "")
+            hook_note = ""
+            if hook_note_raw:
+                hook_note = f"<p>{html.escape(str(hook_note_raw), quote=True)}</p>"
+
+            comparison_section = f"""
+            <section class="card" id="backtest-comparison">
+                <h2>Backtest — predicted vs what actually happened</h2>
+                <table>
+                    <thead><tr><th>Metric</th><th>Predicted</th><th>Actual</th></tr></thead>
+                    <tbody>
+                        <tr><td>Direction</td><td>{predicted_direction}</td><td>{actual_direction}</td></tr>
+                        <tr><td>Total stars</td><td>{predicted_day7_display}</td><td>{stars_total_display} as of {outcome_as_of}</td></tr>
+                    </tbody>
+                </table>
+                <p>{html.escape(verdict, quote=True)}</p>
+                {error_table}
+                <p>{source_note}</p>
+                {hook_note}
+                <p><a href="/backtests">See all backtests</a></p>
+            </section>"""
+
+    closing_links = '<p><a href="/run">Run another demo</a>'
+    if run_id:
+        safe_run_id = html.escape(run_id, quote=True)
+        closing_links += f' · <a href="/runs/{safe_run_id}/replay">Watch the replay</a>'
+    closing_links += "</p>"
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo result — {heading_name} — Starfish by TAHRU</title>
+    <link rel="icon" href="{FAVICON_HREF}">
+    <style>
+        body {{ font-family: system-ui, sans-serif; color: #1c2530; margin: 0; background: #f7fafc; }}
+        a {{ color: #005ea8; }}
+        .site-nav {{ display: flex; gap: 1.25rem; padding: 1rem 2rem; background: #eef3f7; border-bottom: 1px solid #d5dee6; }}
+        .site-nav a {{ text-decoration: none; font-weight: 600; }}
+        main {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }}
+        h1 {{ font-size: 2rem; margin: 0.5rem 0; }}
+        .tagline {{ color: #536171; margin-top: 0; }}
+        .demo-banner {{ background: #eef3f7; border: 1px solid #d5dee6; border-radius: 14px; padding: 0.75rem 1rem; color: #536171; margin: 1rem 0; }}
+        .card {{ background: #ffffff; border: 1px solid #d5dee6; border-radius: 14px; padding: 1.25rem; margin: 1rem 0; }}
+        .card h2 {{ margin-top: 0; }}
+        table {{ border-collapse: collapse; width: 100%; margin: 0.75rem 0; }}
+        th, td {{ border: 1px solid #d5dee6; padding: 0.5rem; text-align: left; }}
+        th {{ background: #eef3f7; }}
+        blockquote {{ margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid #d5dee6; color: #536171; }}
+        .share-card {{ max-width: 100%; border: 1px solid #d5dee6; border-radius: 14px; }}
+        footer {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; color: #536171; border-top: 1px solid #d5dee6; padding-top: 1rem; }}
+    </style>
+</head>
+<body>
+    <nav class="site-nav">
+        <a href="/">Home</a>
+        <a href="/run">Run</a>
+        <a href="/backtests">Backtests</a>
+    </nav>
+    <main>
+        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9" fill="#005ea8"></polygon>
+        </svg>
+        <h1>Starfish by TAHRU</h1>
+        <p class="tagline">Predict whether something will go viral, before you publish it.</p>
+        <p class="demo-banner">DEMO — mock provider output, not a real prediction.</p>
+        <h2>Demo result — {heading_name}</h2>
+        <section class="card">
+            <h2>Predicted curve</h2>
+            <table>
+                <thead><tr><th>Day</th><th>Value</th></tr></thead>
+                <tbody>
+                    <tr><td>Day 1</td><td>{curve_value(1)}</td></tr>
+                    <tr><td>Day 3</td><td>{curve_value(3)}</td></tr>
+                    <tr><td>Day 7</td><td>{curve_value(7)}</td></tr>
+                </tbody>
+            </table>
+        </section>
+        <section class="card">
+            <h2>Top viral hook</h2>
+            <p>{hook}</p>
+        </section>
+        <section class="card">
+            <h2>Top three changes</h2>
+            <ol>
+                {''.join(top_changes_items)}
+            </ol>
+        </section>
+        <section class="card">
+            <h2>The comment most likely to kill it</h2>
+            <blockquote>{killer_comment}</blockquote>
+        </section>
+        {share_section}
+        {comparison_section}
+        {closing_links}
+    </main>
+    <footer>W. T. McKnight, FRTSA, TAHRU</footer>
+</body>
+</html>"""

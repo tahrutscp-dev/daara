@@ -592,3 +592,73 @@ def load_results_for_page(
         local.setdefault("source", "local")
         return local
     return None
+
+DEMO_CASE_ORDER = ("starfish-self", "ollama", "autogpt", "langchain", "shadcn-ui", "whisper")
+
+DEMO_CASE_DISPLAY = {
+    "starfish-self": (
+        "Starfish",
+        "Starfish predicts its own launch — the rehearsal we score in public on day 1, day 3 and day 7.",
+    ),
+    "ollama": ("Ollama", "Run large language models on your own machine with a single command."),
+    "autogpt": ("AutoGPT", "The autonomous AI agent that kicked off the agent wave."),
+    "langchain": ("LangChain", "The framework developers reached for when building LLM apps."),
+    "shadcn-ui": ("shadcn-ui", "Copy-paste React components that you own and can restyle."),
+    "whisper": ("Whisper", "OpenAI's open-source speech recognition model."),
+}
+
+
+def load_demo_cases(cases_dir: Path = DEFAULT_CASES_DIR) -> list[dict]:
+    cards: list[dict] = []
+    for slug in DEMO_CASE_ORDER:
+        case_path = cases_dir / f"{slug}.json"
+        if not case_path.exists():
+            continue
+        with case_path.open("r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+        case = validate_case(raw, source=str(case_path))
+        name, blurb = DEMO_CASE_DISPLAY.get(slug, (case.get("repo", ""), ""))
+        cards.append(
+            {
+                "slug": slug,
+                "name": name,
+                "blurb": blurb,
+                "launch_year": int(case["launch_date"][:4]),
+                "launch_date": case["launch_date"],
+                "repo": case["repo"],
+                "pack": case["pack"],
+                "inputs": case["inputs"],
+                "case": case,
+            }
+        )
+    return cards
+
+
+def demo_case_by_slug(slug: str, cases_dir: Path = DEFAULT_CASES_DIR) -> Optional[dict]:
+    for card in load_demo_cases(cases_dir):
+        if card["slug"] == slug:
+            return card
+    return None
+
+
+def build_demo_comparison(case: dict, result: Any) -> dict:
+    scored = score_case(case, result)
+    pending = "pending" in str(case["outcome"].get("source_note") or "").lower()
+    return {
+        "label": "Backtest",
+        "slug": scored["slug"],
+        "name": DEMO_CASE_DISPLAY.get(scored["slug"], (scored["repo"], ""))[0],
+        "repo": scored["repo"],
+        "launch_date": scored["launch_date"],
+        "predicted_curve": scored["predicted_curve"],
+        "predicted_direction": scored["predicted_direction"],
+        "actual_direction": scored["actual_direction"],
+        "direction_match": scored["direction_match"] if not pending else False,
+        "stars_total": scored["stars_total"],
+        "outcome_as_of": scored["outcome_as_of"],
+        "source_note": scored["source_note"],
+        "hook_note": scored["hook_note"],
+        "curve_errors": scored["curve_errors"],
+        "error_pct": scored["error_pct"],
+        "pending": pending,
+    }

@@ -16,9 +16,14 @@ from typing import Any, Dict
 
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
-from .backtests import load_results_for_page
+from .backtests import (
+    build_demo_comparison,
+    demo_case_by_slug,
+    load_demo_cases,
+    load_results_for_page,
+)
 from .backtests_page import render_backtests_page
 from .config import (
     DEFAULT_BASE_URLS,
@@ -29,12 +34,17 @@ from .config import (
 )
 from .engine import run_simulation
 from .packs import get_pack, list_packs
-from .page import render_run_page
+from .page import (
+    render_demo_chooser_page,
+    render_demo_result_page,
+    render_run_page,
+)
 from .prediction_page import render_prediction_page
 from .providers import MockChatClient
 from .replay_page import render_replay_page
 from .share_card import render_share_card_svg
 from .urls import prefix_html, root_path
+from .urls import url as app_url
 
 app = FastAPI(title="Starfish by TAHRU", version="public", root_path=root_path())
 
@@ -252,6 +262,17 @@ def _execute_run(run_id: str, run_payload: Dict[str, Any]) -> None:
             metadata["provider"] = metadata.get("provider") or run_payload["provider"]
             metadata["model"] = metadata.get("model") or run_payload["model"]
 
+        demo_slug = run_payload.get("demo_case")
+        if demo_slug:
+            serialized["demo_case"] = demo_slug
+            card = demo_case_by_slug(demo_slug)
+            if card is not None:
+                try:
+                    serialized["metadata"]["backtest"] = build_demo_comparison(
+                        card["case"], result)
+                except Exception:
+                    pass
+
         with runs_lock:
             runs[run_id] = {"run_id": run_id, **serialized}
 
@@ -276,8 +297,58 @@ def api_packs() -> JSONResponse:
 
 @app.get("/", response_class=HTMLResponse)
 @app.get("/run", response_class=HTMLResponse)
-def run_page() -> HTMLResponse:
+def run_page(request: Request) -> HTMLResponse:
+    if request.query_params.get("demo") == "1":
+        return HTMLResponse(render_demo_chooser_page(load_demo_cases()))
     return HTMLResponse(render_run_page())
+
+
+@app.get("/demo", response_class=HTMLResponse)
+def demo_chooser_page() -> HTMLResponse:
+    return HTMLResponse(render_demo_chooser_page(load_demo_cases()))
+
+
+@app.get("/demo/result/{run_id}", response_class=HTMLResponse)
+def demo_result_page(run_id: str) -> HTMLResponse:
+    with runs_lock:
+        entry = runs.get(run_id)
+
+    result = entry if entry and entry.get("status") == "done" else None
+    comparison = None
+    if result:
+        metadata = result.get("metadata")
+        if isinstance(metadata, dict):
+            comparison = metadata.get("backtest")
+    return HTMLResponse(render_demo_result_page(result, comparison, run_id=run_id))
+
+
+@app.get("/demo/{slug}")
+def demo_case_run(slug: str) -> RedirectResponse:
+    card = demo_case_by_slug(slug)
+    if card is None:
+        raise HTTPException(status_code=404, detail="demo case not found")
+
+    run_id = uuid.uuid4().hex
+    run_payload: Dict[str, Any] = {
+        "pack": card["pack"],
+        "inputs": dict(card["inputs"]),
+        "agent_count": 100,
+        "seed": 42,
+        "demo": True,
+        "provider": "deepseek",
+        "model": "mock",
+        "base_url": None,
+        "api_key": "demo-placeholder",
+        "demo_case": slug,
+    }
+
+    with runs_lock:
+        while len(runs) >= MAX_RUNS:
+            runs.popitem(last=False)
+        runs[run_id] = {"run_id": run_id, "status": "running"}
+
+    _execute_run(run_id, run_payload)
+    return RedirectResponse(url=app_url(f"/demo/result/{run_id}"), status_code=303)
 
 
 @app.get("/backtests", response_class=HTMLResponse)

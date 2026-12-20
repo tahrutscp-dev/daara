@@ -1,0 +1,17 @@
+{
+  "slug": "awesome",
+  "pack": "github",
+  "repo": "sindresorhus/awesome",
+  "launch_date": "2014-07-11",
+  "inputs": {
+    "repo_url": "https://github.com/sindresorhus/awesome",
+    "readme": "Awesome lists about all kinds of interesting topics. A curated list of awesome lists: hand-picked collections of the best resources, tools and libraries for hundreds of subjects, from programming languages to science to art. Every list follows the same format and quality bar, and the main list links to all of them. If a topic has an awesome list, this is where you find it.",
+    "idea": "Awesome is a curated list of curated lists. Instead of every topic keeping its best resources in a different place and format, the project set one standard: an awesome list per topic, reviewed for quality, all indexed from a single repository. The goal is to make the best resource collections on the internet discoverable from one page — and to give every niche a template for its own list."
+  },
+  "outcome": {
+    "stars_total": 365000,
+    "as_of": "2026-12-19",
+    "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "It created a genre: thousands of awesome lists followed the format, and every one of them linked back to the original index."
+  }
+}

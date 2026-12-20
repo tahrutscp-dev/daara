@@ -1,0 +1,17 @@
+{
+  "slug": "the-art-of-command-line",
+  "pack": "github",
+  "repo": "jlevy/the-art-of-command-line",
+  "launch_date": "2015-05-01",
+  "inputs": {
+    "repo_url": "https://github.com/jlevy/the-art-of-command-line",
+    "readme": "Master the command line, in one page. Fluency on the command line is a skill that improves your speed and flexibility as an engineer in every context. This page collects the essentials and the specifics: editing, redirection, remote work, shell one-liners, and the everyday tools worth knowing, in a single document you can read in an hour and keep for reference.",
+    "idea": "The Art of Command Line fits a whole skill into one page. Instead of a book-length course, it distills years of shell experience into a single dense document: the commands, tricks and habits that make an engineer fast at a terminal. The goal is maximum practical value per minute of reading — one page a developer can finish today and use for the rest of a career."
+  },
+  "outcome": {
+    "stars_total": 165000,
+    "as_of": "2026-12-19",
+    "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "One page, zero setup, immediately useful — it became the link senior engineers send juniors, and translations multiplied its reach."
+  }
+}

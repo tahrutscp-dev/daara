@@ -13,6 +13,95 @@ FAVICON_HREF = (
     "%2067,55%2079,90%2050,68%2021,90%2033,55%205,35%2039,35'%20fill='%23005ea8'/%3E%3C/svg%3E"
 )
 
+# Job 027: the demo chooser and demo result pages share the hosted site's
+# dark theme (same tokens as the landing and replay pages).
+_DEMO_PAGE_STYLE = """
+        :root {
+            color-scheme: dark;
+            --bg: #0b1220;
+            --text: #e6edf3;
+            --muted: #9aa8b8;
+            --teal: #2dd4bf;
+            --teal-strong: #5eead4;
+            --card-surface: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.025));
+            --card-border: rgba(255,255,255,0.08);
+            --hero-border: rgba(45,212,175,0.22);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); margin: 0; background: var(--bg); line-height: 1.6; }
+        a { color: var(--teal); }
+        a:hover { color: var(--teal-strong); }
+        .site-header { position: sticky; top: 0; z-index: 10; background: rgba(11, 18, 32, 0.94); border-bottom: 1px solid var(--hero-border); backdrop-filter: blur(10px); }
+        .header-inner { max-width: 1080px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
+        .brand:hover { color: var(--teal-strong); text-decoration: none; }
+        .brand svg { display: block; }
+        .site-nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+        .site-nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+        .site-nav a:hover { color: var(--teal); text-decoration: none; }
+        main { max-width: 1080px; margin: 0 auto; padding: 2.5rem 24px 3rem; }
+        h1 { font-size: 2rem; margin: 0.5rem 0; letter-spacing: -0.02em; }
+        h2 { letter-spacing: -0.01em; }
+        .tagline { color: var(--muted); margin-top: 0; }
+        .intro { color: var(--muted); max-width: 720px; }
+        .demo-note, .demo-banner { background: rgba(45,212,175,0.08); border: 1px solid var(--hero-border); border-radius: 14px; padding: 0.75rem 1rem; color: var(--text); margin: 1rem 0; }
+        .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+        .demo-case-card { display: block; background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 20px; padding: 1.5rem; text-decoration: none; color: var(--text); box-shadow: 0 10px 34px rgba(0,0,0,0.35); transition: border-color 0.2s, transform 0.2s; }
+        .demo-case-card:hover { border-color: var(--teal); transform: translateY(-3px); color: var(--text); text-decoration: none; }
+        .demo-case-card h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+        .demo-case-card p { margin: 0.25rem 0; color: var(--muted); }
+        .demo-case-card .meta { font-size: 0.9rem; }
+        .demo-case-card .cta { display: inline-block; margin-top: 1rem; color: var(--teal); font-weight: 700; }
+        .card { background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 20px; padding: 2rem; margin: 1rem 0; box-shadow: 0 10px 34px rgba(0,0,0,0.35); }
+        .card h2 { margin-top: 0; }
+        table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; background: rgba(255,255,255,0.02); }
+        th, td { border: 1px solid var(--card-border); padding: 0.5rem 0.75rem; text-align: left; }
+        th { background: rgba(45,212,175,0.12); color: var(--teal-strong); }
+        blockquote { margin: 0.5rem 0; padding: 1rem 1.25rem; border-left: 4px solid var(--teal); background: rgba(45,212,175,0.08); border-radius: 0 12px 12px 0; color: var(--text); }
+        .share-card { max-width: 100%; border: 1px solid var(--card-border); border-radius: 14px; }
+        .verdict { font-size: 1.1rem; font-weight: 650; margin: 0 0 0.5rem; }
+        .chart { width: 100%; height: auto; display: block; margin: 0.5rem 0 0; }
+        .input-readme { white-space: pre-wrap; background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); border-radius: 12px; padding: 1rem 1.25rem; margin: 0.5rem 0; }
+        .input-meta { color: var(--muted); margin: 0.25rem 0; }
+        .turn { border: 1px solid var(--card-border); border-radius: 14px; padding: 0.9rem 1.1rem; margin: 0.6rem 0; background: rgba(255,255,255,0.02); }
+        .turn p { margin: 0.35rem 0 0; }
+        .turn .turn-head { color: var(--muted); font-size: 0.88rem; font-weight: 650; }
+        .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.45rem; }
+        .chip { border: 1px solid var(--hero-border); background: rgba(45,212,175,0.08); color: var(--teal-strong); border-radius: 999px; padding: 0.08rem 0.6rem; font-size: 0.8rem; font-weight: 600; }
+        .pattern { margin: 0 0 1rem; }
+        .pattern h3 { margin: 0 0 0.25rem; font-size: 1.02rem; }
+        .pattern p { margin: 0; color: var(--text); }
+        .day-notes { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
+        footer { max-width: 1080px; margin: 0 auto; padding: 1rem 24px 2rem; color: var(--muted); border-top: 1px solid var(--card-border); }
+        @media (max-width: 700px) {
+            .header-inner { padding: 12px 16px; }
+            main { padding: 1.5rem 16px 2rem; }
+            .card { padding: 1.25rem; border-radius: 16px; }
+            footer { padding: 1rem 16px 2rem; }
+        }
+        @media (max-width: 480px) {
+            .demo-grid { grid-template-columns: 1fr; }
+        }
+"""
+
+
+def _demo_header_html() -> str:
+    """Sticky dark site header shared by the demo chooser and result pages."""
+    return """<header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/">
+                <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><polygon points="20,2 24,16 38,16 26,26 30,40 20,32 10,40 14,26 2,16 16,16" fill="#2dd4bf"></polygon></svg>
+                <span>Starfish by TAHRU</span>
+            </a>
+            <nav class="site-nav">
+                <a href="/">Home</a>
+                <a href="/run">Run</a>
+                <a href="/backtests">Backtests</a>
+            </nav>
+        </div>
+    </header>"""
+
+
 PACK_INPUT_DEFS = {
     "github": [
         {
@@ -685,6 +774,10 @@ __PROVIDER_OPTIONS__
 
         <p id="metadata" class="metadata"></p>
 
+        <div id="result_inputs"></div>
+        <div id="result_patterns"></div>
+        <div id="result_voices"></div>
+
         <h2>Share summary</h2>
         <textarea id="share_summary" rows="5" readonly></textarea>
         <div class="run-row">
@@ -729,6 +822,9 @@ __PROVIDER_OPTIONS__
       const shareSummaryEl = document.getElementById('share_summary');
       const copyButton = document.getElementById('copy_button');
       const resultHeadingEl = document.getElementById('result-heading');
+      const resultInputsEl = document.getElementById('result_inputs');
+      const resultPatternsEl = document.getElementById('result_patterns');
+      const resultVoicesEl = document.getElementById('result_voices');
 
       const MODEL_DEFAULTS = __MODEL_DEFAULTS_JSON__;
       const PACK_DISPLAY_NAMES = __PACK_DISPLAY_NAMES_JSON__;
@@ -933,6 +1029,89 @@ __PROVIDER_OPTIONS__
         return parts.join('');
       }
 
+      function renderInputsBox() {
+        resultInputsEl.textContent = "";
+        if (!runSnapshot || !runSnapshot.inputs) return;
+        const entries = Object.entries(runSnapshot.inputs).filter((pair) => pair[1]);
+        if (!entries.length) return;
+        const heading = document.createElement('h2');
+        heading.textContent = "What went in";
+        resultInputsEl.appendChild(heading);
+        entries.forEach((pair) => {
+          const p = document.createElement('p');
+          const strong = document.createElement('strong');
+          strong.textContent = pair[0].replace(/_/g, " ") + ": ";
+          p.appendChild(strong);
+          const value = String(pair[1]);
+          p.appendChild(document.createTextNode(value.length > 600 ? value.slice(0, 600) + "…" : value));
+          resultInputsEl.appendChild(p);
+        });
+      }
+
+      function renderInsightsBox(result, runId) {
+        resultPatternsEl.textContent = "";
+        resultVoicesEl.textContent = "";
+        const insights = result.insights || {};
+        const patterns = Array.isArray(insights.patterns) ? insights.patterns : [];
+        const daySummaries = Array.isArray(insights.day_summaries) ? insights.day_summaries : [];
+        if (patterns.length || daySummaries.length) {
+          const heading = document.createElement('h2');
+          heading.textContent = "How the crowd moved";
+          resultPatternsEl.appendChild(heading);
+          patterns.forEach((pattern) => {
+            const div = document.createElement('div');
+            const h3 = document.createElement('h3');
+            h3.textContent = pattern.title || "";
+            const p = document.createElement('p');
+            p.textContent = pattern.text || "";
+            div.appendChild(h3);
+            div.appendChild(p);
+            resultPatternsEl.appendChild(div);
+          });
+          daySummaries.forEach((summary) => {
+            const p = document.createElement('p');
+            const sentiment = summary.sentiment === null || summary.sentiment === undefined
+              ? "—"
+              : (summary.sentiment >= 0 ? "+" : "") + Number(summary.sentiment).toFixed(2);
+            p.textContent = "Day " + summary.day + ": reached " + summary.exposed
+              + ", spread " + ((summary.primary || 0) + (summary.secondary || 0))
+              + ", comments " + summary.comments + ", sentiment " + sentiment + ".";
+            resultPatternsEl.appendChild(p);
+          });
+        }
+        const highlights = insights.highlights || {};
+        const shares = Array.isArray(highlights.shares) ? highlights.shares : [];
+        const pushback = Array.isArray(highlights.pushback) ? highlights.pushback : [];
+        if (shares.length || pushback.length) {
+          const heading = document.createElement('h2');
+          heading.textContent = "Voices from the crowd";
+          resultVoicesEl.appendChild(heading);
+          const addTurns = (title, turns) => {
+            if (!turns.length) return;
+            const h3 = document.createElement('h3');
+            h3.textContent = title;
+            resultVoicesEl.appendChild(h3);
+            turns.forEach((turn) => {
+              const p = document.createElement('p');
+              const bits = ["Day " + turn.day, turn.archetype, turn.platform].filter(Boolean).join(" · ");
+              const cardBits = [turn.layer, turn.sector, turn.skepticism].filter(Boolean).join(" · ");
+              p.textContent = (bits ? bits + " — " : "") + (turn.text || "") + (cardBits ? " (" + cardBits + ")" : "");
+              resultVoicesEl.appendChild(p);
+            });
+          };
+          addTurns("The loudest shares", shares);
+          addTurns("The strongest pushback", pushback);
+          if (runId) {
+            const p = document.createElement('p');
+            const a = document.createElement('a');
+            a.href = "/runs/" + encodeURIComponent(runId) + "/replay";
+            a.textContent = "Read the full replay — every agent, every day";
+            p.appendChild(a);
+            resultVoicesEl.appendChild(p);
+          }
+        }
+      }
+
       function renderResult(result, demo, runId) {
         const resultDemo = demo === true;
         demoStamp.hidden = !resultDemo;
@@ -976,6 +1155,9 @@ __PROVIDER_OPTIONS__
         const seed = result.seed !== undefined && result.seed !== null ? result.seed : "";
 
         metadataEl.textContent = packDisplay + " · " + agents + " agents · " + providerName + " · " + modelName + " · " + totalTokens.toLocaleString() + " tokens · " + costText + " · seed " + seed;
+
+        renderInputsBox();
+        renderInsightsBox(result, runId);
 
         const curveLines = curvePoints.map((point) => "Day " + point[0] + ": " + point[1] + " " + curveLabel.toLowerCase()).join("\\n");
         const topChangesLines = topChanges.map((change, index) => (index + 1) + ". " + change).join("\\n");
@@ -1112,7 +1294,8 @@ __PROVIDER_OPTIONS__
           agent_count: agentCount,
           provider: provider,
           model: model,
-          demo: demo
+          demo: demo,
+          inputs: inputs
         };
         runButton.disabled = true;
         setRunControlsDisabled(true);
@@ -1263,36 +1446,11 @@ def render_demo_chooser_page(cases: list) -> str:
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Try the demo — Starfish by TAHRU</title>
     <link rel="icon" href="{FAVICON_HREF}">
-    <style>
-        body {{ font-family: system-ui, sans-serif; color: #1c2530; margin: 0; background: #f7fafc; }}
-        a {{ color: #005ea8; }}
-        .site-nav {{ display: flex; gap: 1.25rem; padding: 1rem 2rem; background: #eef3f7; border-bottom: 1px solid #d5dee6; }}
-        .site-nav a {{ text-decoration: none; font-weight: 600; }}
-        main {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }}
-        h1 {{ font-size: 2rem; margin: 0.5rem 0; }}
-        .tagline {{ color: #536171; margin-top: 0; }}
-        .intro {{ color: #536171; max-width: 720px; }}
-        .demo-note {{ background: #eef3f7; border: 1px solid #d5dee6; border-radius: 14px; padding: 0.75rem 1rem; color: #536171; }}
-        .demo-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.5rem 0; }}
-        .demo-case-card {{ display: block; background: #ffffff; border: 1px solid #d5dee6; border-radius: 14px; padding: 1.25rem; text-decoration: none; color: #1c2530; }}
-        .demo-case-card:hover {{ border-color: #005ea8; }}
-        .demo-case-card h2 {{ margin: 0 0 0.5rem; font-size: 1.25rem; }}
-        .demo-case-card p {{ margin: 0.25rem 0; color: #536171; }}
-        .demo-case-card .meta {{ font-size: 0.9rem; }}
-        .demo-case-card .cta {{ display: inline-block; margin-top: 1rem; color: #005ea8; font-weight: 700; }}
-        footer {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; color: #536171; border-top: 1px solid #d5dee6; padding-top: 1rem; }}
-    </style>
+    <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
-    <nav class="site-nav">
-        <a href="/">Home</a>
-        <a href="/run">Run</a>
-        <a href="/backtests">Backtests</a>
-    </nav>
+    {_demo_header_html()}
     <main>
-        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
-            <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9" fill="#005ea8"></polygon>
-        </svg>
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <h2>Try the demo — pick a launch</h2>
@@ -1307,7 +1465,246 @@ def render_demo_chooser_page(cases: list) -> str:
 </html>"""
 
 
-def render_demo_result_page(result: dict | None, comparison: dict | None, run_id: str = "") -> str:
+def _esc(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _curve_chart_svg(curve: list, curve_label: str) -> str:
+    """Render the day 1/3/7 curve as an SVG chart (Job 026 landing style)."""
+    by_day: dict[int, float] = {}
+    for point in curve or []:
+        if not isinstance(point, dict):
+            continue
+        try:
+            day = int(point.get("day"))
+            value = float(point.get("value"))
+        except (TypeError, ValueError):
+            continue
+        by_day[day] = value
+
+    days = [day for day in (1, 3, 7) if day in by_day]
+    if not days:
+        return ""
+
+    label = _esc(curve_label or "Stars")
+    max_value = max(by_day[day] for day in days)
+    xs = {1: 40, 3: 140, 7: 250}
+
+    def y_for(value: float) -> float:
+        if max_value <= 0:
+            return 150.0
+        return 150.0 - (value / max_value) * 118.0
+
+    points = [(xs[day], y_for(by_day[day]), day, by_day[day]) for day in days]
+    polyline = " ".join(f"{x:.0f},{y:.0f}" for x, y, _, _ in points)
+    area = ""
+    circles = ""
+    labels = ""
+    for x, y, day, value in points:
+        display = f"{value:,.0f}" if float(value).is_integer() else f"{value:,.1f}"
+        circles += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="5" fill="#2dd4bf"/>'
+        labels += (
+            f'<text x="{x:.0f}" y="{max(y - 12, 14):.0f}" text-anchor="middle" '
+            f'fill="#e6edf3" font-size="14" font-weight="700">{_esc(display)}</text>'
+            f'<text x="{x:.0f}" y="168" text-anchor="middle" fill="#9aa8b8" '
+            f'font-size="12">Day {day}</text>'
+        )
+    if len(points) > 1:
+        area = (
+            f'<path d="M{points[0][0]:.0f} {points[0][1]:.0f} '
+            + " ".join(f"L{x:.0f} {y:.0f}" for x, y, _, _ in points[1:])
+            + f' L{points[-1][0]:.0f} 150 L{points[0][0]:.0f} 150 Z" fill="url(#curveFill)"/>'
+        )
+    aria = ", ".join(
+        f"{by_day[day]:,.0f} on day {day}" for day in days
+    )
+    return f"""
+        <svg class="chart" viewBox="0 0 320 180" role="img" aria-label="{label} in the first seven days: {_esc(aria)}">
+          <defs>
+            <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="30" y1="150" x2="290" y2="150" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <line x1="30" y1="30" x2="30" y2="150" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          {area}
+          <polyline points="{polyline}" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          {circles}
+          {labels}
+        </svg>"""
+
+
+def _turn_html(turn: dict) -> str:
+    day = _esc(turn.get("day", ""))
+    archetype = _esc(turn.get("archetype", "") or "Agent")
+    action = _esc(turn.get("action", ""))
+    text = _esc(turn.get("text", ""))
+    chips = []
+    for label, key in (
+        ("Layer", "layer"),
+        ("Sector", "sector"),
+        ("Skepticism", "skepticism"),
+        ("Platform", "platform"),
+    ):
+        value = turn.get(key)
+        if isinstance(value, str) and value.strip():
+            chips.append(f'<span class="chip">{label}: {_esc(value)}</span>')
+    chips_html = f'<div class="chips">{"".join(chips)}</div>' if chips else ""
+    return f"""
+            <div class="turn">
+                <span class="turn-head">Day {day} · {archetype} · {action}</span>
+                <p>{text}</p>
+                {chips_html}
+            </div>"""
+
+
+def _input_section_html(case: dict) -> str:
+    name = _esc(case.get("name", ""))
+    repo = _esc(case.get("repo", ""))
+    pack = _esc(case.get("pack", ""))
+    launch_date = _esc(case.get("launch_date", ""))
+    blurb = _esc(case.get("blurb", ""))
+    inputs = case.get("inputs") if isinstance(case.get("inputs"), dict) else {}
+
+    meta_bits = []
+    if repo:
+        meta_bits.append(f"Repository: {repo}")
+    if pack:
+        meta_bits.append(f"Pack: {pack}")
+    if launch_date:
+        meta_bits.append(f"Launched: {launch_date}")
+    meta_html = ""
+    if meta_bits:
+        meta_html = f'<p class="input-meta">{" · ".join(meta_bits)}</p>'
+
+    repo_url = inputs.get("repo_url")
+    repo_line = ""
+    if isinstance(repo_url, str) and repo_url.strip():
+        safe_url = _esc(repo_url)
+        repo_line = f'<p class="input-meta">Repository URL: <a href="{safe_url}">{safe_url}</a></p>'
+
+    idea = inputs.get("idea")
+    idea_html = ""
+    if isinstance(idea, str) and idea.strip():
+        idea_html = f"<h3>The pitch the agents reacted to</h3><p>{_esc(idea)}</p>"
+
+    readme = inputs.get("readme")
+    readme_html = ""
+    if isinstance(readme, str) and readme.strip():
+        readme_html = (
+            "<h3>The README the agents read</h3>"
+            f'<div class="input-readme">{_esc(readme)}</div>'
+        )
+
+    extra_html = ""
+    for key, value in inputs.items():
+        if key in {"repo_url", "idea", "readme"}:
+            continue
+        if isinstance(value, str) and value.strip():
+            label = _esc(key.replace("_", " ").title())
+            extra_html += f"<h3>{label}</h3><p>{_esc(value)}</p>"
+
+    blurb_html = f"<p>{blurb}</p>" if blurb else ""
+    return f"""
+        <section class="card" id="demo-input">
+            <h2>What went in — {name}</h2>
+            {blurb_html}
+            {meta_html}
+            {repo_line}
+            {idea_html}
+            {readme_html}
+            {extra_html}
+        </section>"""
+
+
+def _thoughts_section_html(insights: dict, run_id: str) -> str:
+    day_summaries = insights.get("day_summaries") or []
+    highlights = insights.get("highlights") or {}
+    shares = highlights.get("shares") or []
+    pushback = highlights.get("pushback") or []
+    if not day_summaries and not shares and not pushback:
+        return ""
+
+    rows = []
+    notes = []
+    for summary in day_summaries:
+        spread = int(summary.get("primary") or 0) + int(summary.get("secondary") or 0)
+        sentiment = summary.get("sentiment")
+        sentiment_text = "—" if sentiment is None else f"{float(sentiment):+.2f}"
+        rows.append(
+            f"<tr><td>Day {_esc(summary.get('day', ''))}</td>"
+            f"<td>{_esc(summary.get('exposed', ''))}</td>"
+            f"<td>{spread}</td>"
+            f"<td>{_esc(summary.get('comments', ''))}</td>"
+            f"<td>{sentiment_text}</td></tr>"
+        )
+        for note in summary.get("notable_comments") or []:
+            notes.append(
+                f'<p class="day-notes">Day {_esc(summary.get("day", ""))}: “{_esc(note)}”</p>'
+            )
+
+    table_html = ""
+    if rows:
+        table_html = f"""
+            <h3>Day by day</h3>
+            <table>
+                <thead><tr><th>Day</th><th>Reached</th><th>Spread actions</th><th>Comments</th><th>Sentiment</th></tr></thead>
+                <tbody>{''.join(rows)}</tbody>
+            </table>
+            {''.join(notes)}"""
+
+    shares_html = ""
+    if shares:
+        shares_html = "<h3>The loudest shares</h3>" + "".join(
+            _turn_html(turn) for turn in shares
+        )
+    pushback_html = ""
+    if pushback:
+        pushback_html = "<h3>The strongest pushback</h3>" + "".join(
+            _turn_html(turn) for turn in pushback
+        )
+
+    replay_html = ""
+    if run_id:
+        safe_run_id = _esc(run_id)
+        replay_html = (
+            f'<p><a href="/runs/{safe_run_id}/replay">Read the full replay — '
+            "every agent, every day</a></p>"
+        )
+
+    return f"""
+        <section class="card" id="demo-thoughts">
+            <h2>What the crowd did</h2>
+            {table_html}
+            {shares_html}
+            {pushback_html}
+            {replay_html}
+        </section>"""
+
+
+def _patterns_section_html(insights: dict) -> str:
+    patterns = insights.get("patterns") or []
+    if not patterns:
+        return ""
+    items = []
+    for pattern in patterns:
+        title = _esc(pattern.get("title", ""))
+        text = _esc(pattern.get("text", ""))
+        if title or text:
+            items.append(
+                f'<div class="pattern"><h3>{title}</h3><p>{text}</p></div>'
+            )
+    if not items:
+        return ""
+    return f"""
+        <section class="card" id="demo-patterns">
+            <h2>How the crowd moved</h2>
+            {''.join(items)}
+        </section>"""
+
+
+def render_demo_result_page(result: dict | None, comparison: dict | None, run_id: str = "", case: dict | None = None) -> str:
     if not result:
         return f"""<!doctype html>
 <html lang="en">
@@ -1316,27 +1713,11 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Demo result not found — Starfish by TAHRU</title>
     <link rel="icon" href="{FAVICON_HREF}">
-    <style>
-        body {{ font-family: system-ui, sans-serif; color: #1c2530; margin: 0; background: #f7fafc; }}
-        a {{ color: #005ea8; }}
-        .site-nav {{ display: flex; gap: 1.25rem; padding: 1rem 2rem; background: #eef3f7; border-bottom: 1px solid #d5dee6; }}
-        .site-nav a {{ text-decoration: none; font-weight: 600; }}
-        main {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }}
-        h1 {{ font-size: 2rem; margin: 0.5rem 0; }}
-        .tagline {{ color: #536171; margin-top: 0; }}
-        footer {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; color: #536171; border-top: 1px solid #d5dee6; padding-top: 1rem; }}
-    </style>
+    <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
-    <nav class="site-nav">
-        <a href="/">Home</a>
-        <a href="/run">Run</a>
-        <a href="/backtests">Backtests</a>
-    </nav>
+    {_demo_header_html()}
     <main>
-        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
-            <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9" fill="#005ea8"></polygon>
-        </svg>
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <h2>Demo result not found</h2>
@@ -1350,7 +1731,10 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
     comparison_name = ""
     if comparison:
         comparison_name = html.escape(comparison.get("name", ""), quote=True)
-    heading_name = comparison_name if comparison_name else "Your launch"
+    case_name = ""
+    if case:
+        case_name = html.escape(str(case.get("name", "")), quote=True)
+    heading_name = comparison_name or case_name or "Your launch"
 
     curve = result.get("curve", [])
     curve_by_day = {}
@@ -1367,6 +1751,20 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
         if value is None:
             return "—"
         return html.escape(str(value), quote=True)
+
+    metadata = result.get("metadata") if isinstance(result.get("metadata"), dict) else {}
+    curve_label = str(metadata.get("curve_label") or "Stars")
+    chart_svg = _curve_chart_svg(curve, curve_label)
+
+    insights = result.get("insights") if isinstance(result.get("insights"), dict) else {}
+    verdict = str(insights.get("verdict") or "")
+    verdict_html = ""
+    if verdict:
+        verdict_html = f'<p class="verdict">{html.escape(verdict, quote=True)}</p>'
+
+    input_section = _input_section_html(case) if case else ""
+    thoughts_section = _thoughts_section_html(insights, run_id)
+    patterns_section = _patterns_section_html(insights)
 
     hook = html.escape(str(result.get("hook", "")), quote=True)
     killer_comment = html.escape(str(result.get("killer_comment", "")), quote=True)
@@ -1481,41 +1879,20 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Demo result — {heading_name} — Starfish by TAHRU</title>
     <link rel="icon" href="{FAVICON_HREF}">
-    <style>
-        body {{ font-family: system-ui, sans-serif; color: #1c2530; margin: 0; background: #f7fafc; }}
-        a {{ color: #005ea8; }}
-        .site-nav {{ display: flex; gap: 1.25rem; padding: 1rem 2rem; background: #eef3f7; border-bottom: 1px solid #d5dee6; }}
-        .site-nav a {{ text-decoration: none; font-weight: 600; }}
-        main {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }}
-        h1 {{ font-size: 2rem; margin: 0.5rem 0; }}
-        .tagline {{ color: #536171; margin-top: 0; }}
-        .demo-banner {{ background: #eef3f7; border: 1px solid #d5dee6; border-radius: 14px; padding: 0.75rem 1rem; color: #536171; margin: 1rem 0; }}
-        .card {{ background: #ffffff; border: 1px solid #d5dee6; border-radius: 14px; padding: 1.25rem; margin: 1rem 0; }}
-        .card h2 {{ margin-top: 0; }}
-        table {{ border-collapse: collapse; width: 100%; margin: 0.75rem 0; }}
-        th, td {{ border: 1px solid #d5dee6; padding: 0.5rem; text-align: left; }}
-        th {{ background: #eef3f7; }}
-        blockquote {{ margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid #d5dee6; color: #536171; }}
-        .share-card {{ max-width: 100%; border: 1px solid #d5dee6; border-radius: 14px; }}
-        footer {{ max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; color: #536171; border-top: 1px solid #d5dee6; padding-top: 1rem; }}
-    </style>
+    <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
-    <nav class="site-nav">
-        <a href="/">Home</a>
-        <a href="/run">Run</a>
-        <a href="/backtests">Backtests</a>
-    </nav>
+    {_demo_header_html()}
     <main>
-        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
-            <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9" fill="#005ea8"></polygon>
-        </svg>
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <p class="demo-banner">DEMO — mock provider output, not a real prediction.</p>
         <h2>Demo result — {heading_name}</h2>
+        {input_section}
         <section class="card">
             <h2>Predicted curve</h2>
+            {verdict_html}
+            {chart_svg}
             <table>
                 <thead><tr><th>Day</th><th>Value</th></tr></thead>
                 <tbody>
@@ -1525,6 +1902,8 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
                 </tbody>
             </table>
         </section>
+        {thoughts_section}
+        {patterns_section}
         <section class="card">
             <h2>Top viral hook</h2>
             <p>{hook}</p>

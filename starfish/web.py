@@ -21,9 +21,11 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from .backtests import (
     build_demo_comparison,
     demo_case_by_slug,
+    demo_seed_for_slug,
     load_demo_cases,
     load_results_for_page,
 )
+from .insights import build_insights
 from .backtests_page import render_backtests_page
 from .config import (
     DEFAULT_BASE_URLS,
@@ -273,6 +275,11 @@ def _execute_run(run_id: str, run_payload: Dict[str, Any]) -> None:
                 except Exception:
                     pass
 
+        try:
+            serialized["insights"] = build_insights(serialized)
+        except Exception:
+            serialized["insights"] = {}
+
         with runs_lock:
             runs[run_id] = {"run_id": run_id, **serialized}
 
@@ -315,11 +322,15 @@ def demo_result_page(run_id: str) -> HTMLResponse:
 
     result = entry if entry and entry.get("status") == "done" else None
     comparison = None
+    case = None
     if result:
         metadata = result.get("metadata")
         if isinstance(metadata, dict):
             comparison = metadata.get("backtest")
-    return HTMLResponse(render_demo_result_page(result, comparison, run_id=run_id))
+        slug = result.get("demo_case")
+        if isinstance(slug, str) and slug:
+            case = demo_case_by_slug(slug)
+    return HTMLResponse(render_demo_result_page(result, comparison, run_id=run_id, case=case))
 
 
 @app.get("/demo/{slug}")
@@ -333,7 +344,7 @@ def demo_case_run(slug: str) -> RedirectResponse:
         "pack": card["pack"],
         "inputs": dict(card["inputs"]),
         "agent_count": 100,
-        "seed": 42,
+        "seed": demo_seed_for_slug(slug),
         "demo": True,
         "provider": "deepseek",
         "model": "mock",

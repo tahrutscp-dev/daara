@@ -1,0 +1,17 @@
+{
+  "slug": "developer-roadmap",
+  "pack": "github",
+  "repo": "kamranahmedse/developer-roadmap",
+  "launch_date": "2017-03-01",
+  "inputs": {
+    "repo_url": "https://github.com/kamranahmedse/developer-roadmap",
+    "readme": "Community driven roadmaps, articles and resources for developers. Step-by-step visual guides for the paths developers actually take: frontend, backend, DevOps, and more. Each roadmap is a chart of what to learn, in what order, with links out to resources for every step. Anyone can follow a path for free, and the community keeps the charts current.",
+    "idea": "Developer Roadmap turns the question every new developer asks — what should I learn next — into a set of visual, community-maintained charts. Instead of scattered blog posts and course lists, learners get one page per role showing the whole path in order, with resources attached to each step. The goal is to make the route into a development career visible at a glance."
+  },
+  "outcome": {
+    "stars_total": 345000,
+    "as_of": "2026-12-19",
+    "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "The visual charts answered a question every learner Googles; the roadmaps became the default link shared whenever someone asked what to learn next."
+  }
+}

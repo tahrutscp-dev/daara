@@ -1,0 +1,17 @@
+{
+  "slug": "coding-interview-university",
+  "pack": "github",
+  "repo": "jwasham/coding-interview-university",
+  "launch_date": "2016-06-05",
+  "inputs": {
+    "repo_url": "https://github.com/jwasham/coding-interview-university",
+    "readme": "A complete computer science study plan to become a software engineer. A multi-month plan for self-taught developers: data structures, algorithms, systems, and interview practice, with books, videos and exercises for every topic. It is the public study plan its author followed to go from self-taught web developer to an engineering job at a large tech company, kept up to date for anyone following the same path.",
+    "idea": "Coding Interview University is one person's complete, public study plan for becoming a software engineer without a degree. Instead of a vague promise to learn computer science, it lists exactly what to study, in what order, with resources and checkboxes — the plan its author actually followed into a job at Amazon. The goal is to give self-taught developers the full syllabus a degree would have given them."
+  },
+  "outcome": {
+    "stars_total": 335000,
+    "as_of": "2026-12-19",
+    "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "The personal story plus the checkbox-complete syllabus made it the plan self-taught developers adopted as their own, and progress posts kept it circulating for years."
+  }
+}

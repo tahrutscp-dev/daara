@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -594,7 +595,11 @@ def load_results_for_page(
         return local
     return None
 
-DEMO_CASE_ORDER = ("starfish-self", "ollama", "autogpt", "langchain", "shadcn-ui", "whisper")
+DEMO_CASE_ORDER = (
+    "starfish-self", "ollama", "autogpt", "langchain", "shadcn-ui", "whisper",
+    "developer-roadmap", "build-your-own-x", "free-programming-books",
+    "awesome", "the-art-of-command-line", "coding-interview-university",
+)
 
 DEMO_CASE_DISPLAY = {
     "starfish-self": (
@@ -606,6 +611,27 @@ DEMO_CASE_DISPLAY = {
     "langchain": ("LangChain", "The framework developers reached for when building LLM apps."),
     "shadcn-ui": ("shadcn-ui", "Copy-paste React components that you own and can restyle."),
     "whisper": ("Whisper", "OpenAI's open-source speech recognition model."),
+    "developer-roadmap": (
+        "Developer Roadmap",
+        "Visual, community-maintained charts of what to learn next, for every developer path.",
+    ),
+    "build-your-own-x": (
+        "Build Your Own X",
+        "Learn programming by recreating Git, Docker, a database and more, from scratch.",
+    ),
+    "free-programming-books": (
+        "Free Programming Books",
+        "Free books, courses and tutorials for every language and topic, in dozens of languages.",
+    ),
+    "awesome": ("Awesome", "The curated list of curated lists — the best resources for hundreds of topics."),
+    "the-art-of-command-line": (
+        "The Art of Command Line",
+        "Master the command line in one page — the whole skill in a single document.",
+    ),
+    "coding-interview-university": (
+        "Coding Interview University",
+        "A complete, public computer-science study plan for self-taught developers.",
+    ),
 }
 
 
@@ -638,6 +664,17 @@ def load_demo_cases(cases_dir: Optional[Path] = None) -> list[dict]:
             }
         )
     return cards
+
+
+def demo_seed_for_slug(slug: str) -> int:
+    """Return the stable per-case demo seed (Job 028).
+
+    Every demo case runs on its own seed, derived from the case slug, so
+    two cases never produce the same roster, transcript or curve shape —
+    and the same case always replays identically.
+    """
+    digest = hashlib.sha256(f"starfish-demo:{slug}".encode("utf-8")).hexdigest()
+    return int(digest[:8], 16) % 100_000
 
 
 def demo_case_by_slug(slug: str, cases_dir: Optional[Path] = None) -> Optional[dict]:

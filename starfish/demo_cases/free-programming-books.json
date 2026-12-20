@@ -1,0 +1,17 @@
+{
+  "slug": "free-programming-books",
+  "pack": "github",
+  "repo": "EbookFoundation/free-programming-books",
+  "launch_date": "2013-10-12",
+  "inputs": {
+    "repo_url": "https://github.com/EbookFoundation/free-programming-books",
+    "readme": "Freely available programming books, courses, cheat sheets, podcasts and interactive tutorials, in dozens of languages. The list is organized by subject and language, maintained by the community under the Free Ebook Foundation. Everything linked is free to read or watch. One of the most-starred repositories on GitHub, built entirely from community contributions.",
+    "idea": "Free Programming Books collects the free learning material scattered across the web into one maintained list. Instead of hunting for a free book on a language or topic, learners open one repository and find books, courses and tutorials sorted by subject and by human language. The goal is simple: if good material is free, nobody should have to search for it twice."
+  },
+  "outcome": {
+    "stars_total": 385000,
+    "as_of": "2026-12-19",
+    "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+    "hook_note": "It became the default answer to 'where can I learn this for free' — a list so useful that contributing to it became a first open-source contribution for thousands of developers."
+  }
+}

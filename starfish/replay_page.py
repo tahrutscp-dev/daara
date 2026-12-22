@@ -328,6 +328,12 @@ def render_replay_page(result: dict | None = None, run_id: str = "") -> str:
     parts.append('<div class="container">')
     parts.append("<h1>Run replay</h1>")
 
+    if result.get("persist_failed"):
+        parts.append(
+            '<div class="banner demo-banner">This run could not be saved. '
+            "It will not appear in your history.</div>"
+        )
+
     if run_id_s:
         parts.append(f'<p class="lede">Run ID: <code>{_esc(run_id_s)}</code></p>')
 

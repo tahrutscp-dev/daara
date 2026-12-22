@@ -168,6 +168,13 @@ def prefix_html(html: str, env: Optional[dict] = None) -> str:
         lambda m: f"{m.group(1)}{m.group(2)}{_prefixed(m.group(3))}{m.group(2)}",
         html,
     )
+    # fetch(`/api/...`) template literals (Job 039: latent gap —
+    # zero occurrences today, covered before one ships)
+    html = re.sub(
+        r"(fetch\(\s*)(`)(/[^`]*?)`",
+        lambda m: f"{m.group(1)}{m.group(2)}{_prefixed(m.group(3))}`",
+        html,
+    )
     # window.location.href = '/dashboard'
     html = re.sub(
         r"(window\.location\.href\s*=\s*)([\"'])(/[^\"']*?)\2",

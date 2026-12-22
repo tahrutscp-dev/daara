@@ -39,6 +39,7 @@ _DEMO_PAGE_STYLE = """
         .site-nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
         .site-nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
         .site-nav a:hover { color: var(--teal); text-decoration: none; }
+        .site-nav a.active { color: var(--teal-strong); text-decoration: underline; text-underline-offset: 4px; }
         main { max-width: 1080px; margin: 0 auto; padding: 2.5rem 24px 3rem; }
         h1 { font-size: 2rem; margin: 0.5rem 0; letter-spacing: -0.02em; }
         h2 { letter-spacing: -0.01em; }
@@ -85,18 +86,37 @@ _DEMO_PAGE_STYLE = """
 """
 
 
-def _demo_header_html() -> str:
-    """Sticky dark site header shared by the demo chooser and result pages."""
-    return """<header class="site-header">
+def _demo_header_html(active: str = "") -> str:
+    """Sticky dark site header shared by the demo chooser and result pages.
+
+    ``active`` names the nav item for the page being served ("run" when
+    the chooser is served at /run); it marks only its own item.
+    """
+    items = [
+        ("/", "Home", "home"),
+        ("/run", "Run", "run"),
+        ("/backtests", "Backtests", "backtests"),
+        ("/dashboard", "Dashboard", "dashboard"),
+        ("/history", "History", "history"),
+        ("/account", "Account", "account"),
+    ]
+    links = []
+    for href, label, key in items:
+        if key == active:
+            links.append(
+                f'<a href="{href}" class="active" aria-current="page">{label}</a>'
+            )
+        else:
+            links.append(f'<a href="{href}">{label}</a>')
+    nav_links = "\n                ".join(links)
+    return f"""<header class="site-header">
         <div class="header-inner">
             <a class="brand" href="/">
                 <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><polygon points="20,2 24,16 38,16 26,26 30,40 20,32 10,40 14,26 2,16 16,16" fill="#2dd4bf"></polygon></svg>
                 <span>Starfish by TAHRU</span>
             </a>
             <nav class="site-nav">
-                <a href="/">Home</a>
-                <a href="/run">Run</a>
-                <a href="/backtests">Backtests</a>
+                {nav_links}
             </nav>
         </div>
     </header>"""
@@ -176,7 +196,7 @@ def _resolve_field_defs(slug, registry_fields):
     return resolved
 
 
-def render_run_page(demo_only: bool = False) -> str:
+def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
     """Return the full HTML document for the Starfish run page."""
     packs = list_packs()
 
@@ -297,11 +317,19 @@ def render_run_page(demo_only: bool = False) -> str:
   <link rel="icon" href="__FAVICON_HREF__">
   <style>
     :root {
-      --accent: #005ea8;
-      --ink: #1c2530;
-      --muted: #536171;
-      --surface: #eef3f7;
-      --border: #d5dee6;
+      color-scheme: dark;
+      --bg: #0b1220;
+      --text: #e6edf3;
+      --muted: #9aa8b8;
+      --teal: #2dd4bf;
+      --teal-strong: #5eead4;
+      --card-surface: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.025));
+      --card-border: rgba(255,255,255,0.08);
+      --hero-border: rgba(45,212,175,0.22);
+      --accent: #2dd4bf;
+      --ink: var(--text);
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.1);
     }
 
     * {
@@ -309,16 +337,16 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     html {
-      background: #fff;
+      background: var(--bg);
     }
 
     body {
       margin: 0;
       padding: 24px 16px 48px;
-      color: var(--ink);
+      color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.45;
-      background: #fff;
+      background: var(--bg);
     }
 
     [hidden] {
@@ -362,8 +390,8 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--card-surface);
+      border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 18px;
       margin: 18px 0;
@@ -385,7 +413,7 @@ def render_run_page(demo_only: bool = False) -> str:
       position: relative;
       display: block;
       padding: 12px;
-      background: #fff;
+      background: rgba(255,255,255,0.04);
       border: 1px solid var(--border);
       border-radius: 12px;
       cursor: pointer;
@@ -399,19 +427,19 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     .pack-card:has(input:checked) {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(0, 94, 168, 0.16);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(45, 212, 175, 0.16);
     }
 
     .pack-card:focus-within {
-      outline: 2px solid rgba(0, 94, 168, 0.45);
+      outline: 2px solid rgba(45, 212, 175, 0.45);
       outline-offset: 1px;
     }
 
     .pack-card-disabled {
       opacity: 0.62;
       cursor: not-allowed;
-      background: #f5f7f9;
+      background: rgba(255,255,255,0.02);
     }
 
     .pack-name {
@@ -432,7 +460,7 @@ def render_run_page(demo_only: bool = False) -> str:
       padding: 2px 7px;
       border-radius: 999px;
       background: var(--muted);
-      color: #fff;
+      color: #0b1220;
       font-size: 0.78rem;
       vertical-align: middle;
     }
@@ -456,8 +484,8 @@ def render_run_page(demo_only: bool = False) -> str:
       padding: 10px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: #fff;
-      color: var(--ink);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
       font-size: 1rem;
       font-family: inherit;
     }
@@ -469,9 +497,10 @@ def render_run_page(demo_only: bool = False) -> str:
     input:disabled,
     textarea:disabled,
     select:disabled {
-      background: #f5f7f9;
-      color: #788692;
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
       cursor: not-allowed;
+      border-color: rgba(255,255,255,0.06);
     }
 
     .hint,
@@ -499,8 +528,8 @@ def render_run_page(demo_only: bool = False) -> str:
     button.primary {
       border: none;
       border-radius: 999px;
-      background: var(--accent);
-      color: #fff;
+      background: var(--teal);
+      color: #0b1220;
       padding: 12px 24px;
       font-size: 1rem;
       font-weight: 700;
@@ -517,8 +546,8 @@ def render_run_page(demo_only: bool = False) -> str:
       margin-left: 10px;
       padding: 2px 9px;
       border-radius: 999px;
-      background: var(--accent);
-      color: #fff;
+      background: var(--teal);
+      color: #0b1220;
       font-size: 0.8rem;
     }
 
@@ -529,7 +558,7 @@ def render_run_page(demo_only: bool = False) -> str:
       margin-right: 10px;
       border-radius: 50%;
       border: 3px solid var(--border);
-      border-top-color: var(--accent);
+      border-top-color: var(--teal);
       animation: spin 0.9s linear infinite;
       vertical-align: middle;
     }
@@ -544,13 +573,13 @@ def render_run_page(demo_only: bool = False) -> str:
       display: flex;
       align-items: center;
       margin-top: 16px;
-      color: var(--ink);
+      color: var(--text);
     }
 
     .alert-error {
-      border: 1px solid #b00020;
-      background: #fff1f2;
-      color: #8f0018;
+      border: 1px solid #f87171;
+      background: rgba(176, 0, 32, 0.15);
+      color: #fca5a5;
       border-radius: 10px;
       padding: 12px 14px;
       margin-top: 16px;
@@ -558,17 +587,17 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     #result {
-      border: 1px solid var(--border);
+      border: 1px solid var(--card-border);
       border-radius: 16px;
       padding: 20px;
       margin-top: 18px;
-      background: #fff;
+      background: var(--card-surface);
     }
 
     .demo-stamp {
-      background: #fff8e1;
-      border: 1px solid #f0c94a;
-      color: #7a5c00;
+      background: rgba(240, 180, 41, 0.14);
+      border: 1px solid rgba(240, 180, 41, 0.55);
+      color: #f5c86b;
       padding: 10px 14px;
       border-radius: 10px;
       margin-bottom: 16px;
@@ -578,8 +607,8 @@ def render_run_page(demo_only: bool = False) -> str:
     .chart {
       width: 100%;
       height: auto;
-      background: #fff;
-      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 8px;
       margin-bottom: 16px;
@@ -601,7 +630,7 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     .chart .chart-point-label {
-      fill: var(--ink);
+      fill: var(--text);
       font-size: 12px;
       font-weight: 700;
     }
@@ -609,7 +638,7 @@ def render_run_page(demo_only: bool = False) -> str:
     blockquote {
       margin: 10px 0;
       padding: 8px 14px;
-      border-left: 3px solid var(--accent);
+      border-left: 3px solid var(--teal);
       background: var(--surface);
       border-radius: 0 10px 10px 0;
     }
@@ -625,8 +654,8 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     textarea[readonly] {
-      background: var(--surface);
-      color: var(--ink);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
     }
 
     footer {
@@ -650,7 +679,7 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     .site-nav a {
-      color: var(--accent);
+      color: var(--teal);
       text-decoration: none;
       font-weight: 600;
       border-bottom: 1px solid transparent;
@@ -658,7 +687,12 @@ def render_run_page(demo_only: bool = False) -> str:
     }
 
     .site-nav a:hover {
-      border-bottom-color: var(--accent);
+      border-bottom-color: var(--teal);
+    }
+
+    .site-nav a.active {
+      color: var(--teal-strong);
+      border-bottom-color: var(--teal);
     }
 
     @media (max-width: 600px) {
@@ -668,20 +702,20 @@ def render_run_page(demo_only: bool = False) -> str:
         gap: 0.75rem;
       }
     }
-  </style>
+    </style>
 </head>
 <body>
   <div class="page">
     <header>
       <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
-        <polygon points="50,5 61,35 95,35 67,55 79,90 50,68 21,90 33,55 5,35 39,35" fill="#005ea8"></polygon>
+        <polygon points="50,5 61,35 95,35 67,55 79,90 50,68 21,90 33,55 5,35 39,35" fill="#2dd4bf"></polygon>
       </svg>
       <div>
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it. Hundreds of AI agents play out the reaction over seven simulated days in minutes.</p>
         <nav class="site-nav" aria-label="Primary navigation">
           <a href="/">Home</a>
-          <a href="/run">Run</a>
+          <a href="/run" class="active" aria-current="page">Run</a>
           <a href="/backtests">Backtests</a>
         </nav>
       </div>
@@ -759,6 +793,7 @@ __PROVIDER_OPTIONS__
 
       <section id="result" hidden aria-labelledby="result-heading">
         <div id="demo_stamp" class="demo-stamp" hidden>DEMO — mock provider output, not a real prediction.</div>
+        <div id="persist_warning" class="alert-error" role="alert" hidden>This run could not be saved. It will not appear in your history.</div>
 
         <h2 id="result-heading" tabindex="-1">Predicted curve — Stars</h2>
         <div id="chart" class="chart"></div>
@@ -797,9 +832,9 @@ __PROVIDER_OPTIONS__
     (function () {
       "use strict";
 
-      const ACCENT = "#005ea8";
-      const MUTED = "#536171";
-      const BORDER = "#d5dee6";
+      const ACCENT = "#2dd4bf";
+      const MUTED = "#9aa8b8";
+      const BORDER = "rgba(255,255,255,0.14)";
 
       const providerEl = document.getElementById('provider');
       const modelEl = document.getElementById('model');
@@ -997,7 +1032,7 @@ __PROVIDER_OPTIONS__
 
         const parts = [];
         parts.push('<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Predicted curve chart">');
-        parts.push('<rect x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '" fill="#fbfdfe" stroke="' + BORDER + '" />');
+        parts.push('<rect x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '" fill="rgba(255,255,255,0.02)" stroke="' + BORDER + '" />');
 
         for (let i = 0; i <= 5; i++) {
           const value = (yMax / 5) * i;
@@ -1115,6 +1150,7 @@ __PROVIDER_OPTIONS__
       function renderResult(result, demo, runId) {
         const resultDemo = demo === true;
         demoStamp.hidden = !resultDemo;
+        document.getElementById('persist_warning').hidden = !(result && result.persist_failed);
         hookEl.textContent = result.hook || "";
         killerCommentEl.textContent = result.killer_comment || "";
 
@@ -1415,12 +1451,17 @@ __PROVIDER_OPTIONS__
             'filled in with our example and locked — just click Run. '
             '<a href="/login">Sign in</a> for real runs with your own AI key.</p>')
         page = page.replace('>Run simulation</button>', '>Run demo</button>')
+    if signed_in:
+        # Job 041: the app nav — Home and Backtests belong to the
+        # public site only.
+        page = page.replace('          <a href="/">Home</a>\n', '')
+        page = page.replace('          <a href="/backtests">Backtests</a>\n', '')
     return page
 
 
 
 
-def render_demo_chooser_page(cases: list) -> str:
+def render_demo_chooser_page(cases: list, active: str = "") -> str:
     cards = []
     for case in cases:
         slug = html.escape(case.get("slug", ""), quote=True)
@@ -1449,7 +1490,7 @@ def render_demo_chooser_page(cases: list) -> str:
     <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
-    {_demo_header_html()}
+    {_demo_header_html(active)}
     <main>
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
@@ -1866,6 +1907,13 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
                 <p><a href="/backtests">See all backtests</a></p>
             </section>"""
 
+    persist_note = ""
+    if result.get("persist_failed"):
+        persist_note = (
+            '<p class="demo-banner">This run could not be saved. '
+            "It will not appear in your history.</p>"
+        )
+
     closing_links = '<p><a href="/run">Run another demo</a>'
     if run_id:
         safe_run_id = html.escape(run_id, quote=True)
@@ -1887,6 +1935,7 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <p class="demo-banner">DEMO — mock provider output, not a real prediction.</p>
+        {persist_note}
         <h2>Demo result — {heading_name}</h2>
         {input_section}
         <section class="card">

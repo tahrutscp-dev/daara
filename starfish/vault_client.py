@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import math
 import os
 import time
@@ -7,6 +8,8 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,7 @@ class ScoreResponse:
     source: str
     stamp: str | None = None
     usage: dict[str, Any] = field(default_factory=dict)
+    fallback: bool = False
 
     @classmethod
     def from_payload(cls, data: dict[str, Any], source: str) -> ScoreResponse:
@@ -163,6 +167,8 @@ class ScoreResponse:
         }
         if self.stamp is not None:
             metadata["convergence_stamp"] = self.stamp
+        if self.fallback:
+            metadata["convergence_fallback"] = True
         return metadata
 
 
@@ -387,31 +393,40 @@ def resolve_convergence_score(
     if source_client is not None:
         try:
             return source_client.score_run(request)
-        except VaultError:
-            basic = local_basic_score(request)
-            return ScoreResponse(
-                convergence_score=basic.convergence_score,
-                direction=basic.direction,
-                source=basic.source,
-                stamp="LOCAL BASIC (vault unavailable)",
-                usage=basic.usage,
-            )
+        except VaultError as exc:
+            return _loud_fallback(request, exc)
 
     config = VaultConfig.from_env(env)
     if config is not None:
         vault_client = VaultClient(config)
         try:
             return vault_client.score_run(request)
-        except VaultError:
-            basic = local_basic_score(request)
-            return ScoreResponse(
-                convergence_score=basic.convergence_score,
-                direction=basic.direction,
-                source=basic.source,
-                stamp="LOCAL BASIC (vault unavailable)",
-                usage=basic.usage,
-            )
+        except VaultError as exc:
+            return _loud_fallback(request, exc)
         finally:
             vault_client.close()
 
     return local_basic_score(request)
+
+
+def _loud_fallback(request: ScoreRequest, exc: VaultError) -> ScoreResponse:
+    """Fall back to local basic scoring, loudly.
+
+    A vault was configured or supplied but the call failed: the run
+    still completes on the open basic score, the result metadata
+    carries the fallback flag, and a warning is logged. The error's
+    safe message never contains a key or a raw response body.
+    """
+    logger.warning(
+        "Vault convergence call failed (%s); falling back to local basic scoring",
+        exc.safe_message,
+    )
+    basic = local_basic_score(request)
+    return ScoreResponse(
+        convergence_score=basic.convergence_score,
+        direction=basic.direction,
+        source=basic.source,
+        stamp="LOCAL BASIC (vault unavailable)",
+        usage=basic.usage,
+        fallback=True,
+    )

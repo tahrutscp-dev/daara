@@ -209,6 +209,28 @@ class MockChatClient:
     def _default_responder(self, messages: list[dict]) -> str:
         combined = "\n".join(str(msg.get("content", "")) for msg in messages)
 
+        if "STARFISH_AUDIENCE" in combined:
+            # Job 049: deterministic per-launch pond size for offline
+            # runs, hash-seeded from the launch inputs the same way
+            # _deterministic_batch seeds its reactions.
+            serialized = json.dumps(messages, sort_keys=True, default=str).encode("utf-8")
+            digest = hashlib.sha256(serialized).digest()
+            seed = int.from_bytes(digest[:8], "big")
+            rng = random.Random(seed)
+            reply: dict = {"reachable_audience": rng.randint(5000, 400000)}
+            if "STARFISH_REACH" in combined:
+                # Job 050: deterministic per-channel fits and an
+                # activation rate for the extended estimate, derived
+                # from the same hash seed so a given launch + reach
+                # always judges the same way offline.
+                reach_data = self._mock_reach_from_messages(messages)
+                fits = {}
+                for channel in sorted(reach_data):
+                    fits[channel] = round(rng.uniform(0.05, 0.85), 3)
+                reply["channel_fits"] = fits
+                reply["base_activation_rate"] = round(rng.uniform(0.03, 0.25), 3)
+            return json.dumps(reply)
+
         if "STARFISH_SYNTHESIS" in combined:
             return json.dumps(
                 {
@@ -241,6 +263,31 @@ class MockChatClient:
     def _read_batch_size(combined: str) -> int:
         match = re.search(r"Batch size:\s*(\d+)", combined)
         return int(match.group(1)) if match else 0
+
+    @staticmethod
+    def _mock_reach_from_messages(messages: list[dict]) -> dict:
+        """Job 050: recover the channel counts from the reach JSON line
+        the extended audience prompt embeds, so the mock can answer a
+        fit for exactly the channels the launcher entered."""
+        for msg in messages:
+            content = str(msg.get("content", ""))
+            marker = "Launcher reach (JSON): "
+            if marker not in content:
+                continue
+            raw = content.split(marker, 1)[1].split("\n", 1)[0]
+            try:
+                data = json.loads(raw)
+            except (ValueError, TypeError):
+                return {}
+            channels = data.get("channels") if isinstance(data, dict) else None
+            if isinstance(channels, dict):
+                return {
+                    str(channel): count
+                    for channel, count in channels.items()
+                    if isinstance(count, (int, float)) and not isinstance(count, bool)
+                }
+            return {}
+        return {}
 
     @staticmethod
     def _deterministic_batch(batch_size: int, messages: list[dict]) -> dict:

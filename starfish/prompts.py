@@ -7,6 +7,7 @@ from dataclasses import asdict, is_dataclass
 
 from .packs import PackDefinition, get_pack, resolve_curve_label
 from .personas import Agent
+from .reach import parse_reach
 
 
 _LONG_TEXT_FIELDS = {
@@ -40,6 +41,93 @@ class PackPrompts:
         day_summaries: list[dict],
     ) -> list[dict[str, str]]:
         raise NotImplementedError
+
+    def audience_messages(self, inputs: dict) -> list[dict[str, str]]:
+        """Job 049: estimate this launch's reachable audience.
+
+        Generic across packs: the launch's own inputs are rendered the
+        same way the batch prompt renders them, and the model sizes
+        the pond — how many people could plausibly encounter this
+        launch in its first week — not the catch.
+
+        Job 050: when the launcher entered their current reach, the
+        same single call also judges, per channel, what share of that
+        existing audience actually lives in this launch's realm and
+        language set (the fit share), and what share of the fitted
+        base plausibly acts in week one (the activation rate). With no
+        reach entered, the messages are exactly the Job 049 ones.
+        """
+        rendered_inputs = _render_inputs(self.pack, inputs)
+        reach = parse_reach(inputs)
+        if not reach["has_reach"]:
+            return [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are STARFISH_AUDIENCE, a launch-reach estimator "
+                        "from Starfish by TAHRU.\n"
+                        f"Pack: {self.pack.display_name}\n"
+                        f"Scenario: {self.pack.description}\n"
+                        "Estimate the reachable audience for this launch: the "
+                        "total number of people who could plausibly encounter "
+                        "it during its first week, given what it is, the size "
+                        "of its niche, and where it launches. This is the size "
+                        "of the pond, not the catch: most of these people will "
+                        "never act on it. A niche tool for a small professional "
+                        "community is in the thousands; a mainstream consumer "
+                        "launch can reach millions. Be realistic, not generous.\n"
+                        "Reply with ONLY the JSON schema:\n"
+                        '{"reachable_audience": int between 1000 and 5000000}'
+                    ),
+                },
+                {"role": "user", "content": rendered_inputs},
+            ]
+
+        reach_json = json.dumps(
+            {"channels": reach["channels"], "languages": reach["languages"]},
+            sort_keys=True,
+        )
+        return [
+            {
+                "role": "system",
+                "content": (
+                    "You are STARFISH_AUDIENCE, a launch-reach estimator "
+                    "from Starfish by TAHRU.\n"
+                    f"Pack: {self.pack.display_name}\n"
+                    f"Scenario: {self.pack.description}\n"
+                    "Estimate the reachable audience for this launch: the "
+                    "total number of people who could plausibly encounter "
+                    "it during its first week, given what it is, the size "
+                    "of its niche, and where it launches. This is the size "
+                    "of the pond, not the catch: most of these people will "
+                    "never act on it. A niche tool for a small professional "
+                    "community is in the thousands; a mainstream consumer "
+                    "launch can reach millions. Be realistic, not generous.\n"
+                    "STARFISH_REACH: the launcher also reported the "
+                    "audience they already have, per channel, and the "
+                    "languages the launch itself is in. That existing "
+                    "audience is the base the launch starts from: take it "
+                    "as the floor of the pond, not the ceiling. For each "
+                    "channel, judge the fit share between 0 and 1: how "
+                    "much of that channel's audience actually lives in "
+                    "this launch's realm and in one of the launch's "
+                    "languages. An audience in another world, or in a "
+                    "language the launch is not in, fits near zero; "
+                    "adding a launch language opens the slice of the "
+                    "base that lives in that language. Also judge the "
+                    "base activation rate between 0.01 and 0.30: the "
+                    "share of the fitted base that plausibly acts during "
+                    "the first week.\n"
+                    f"Launcher reach (JSON): {reach_json}\n"
+                    "Reply with ONLY the JSON schema:\n"
+                    '{"reachable_audience": int between 1000 and 5000000, '
+                    '"channel_fits": {"<channel>": number between 0 and 1, '
+                    'one entry per channel above}, '
+                    '"base_activation_rate": number between 0.01 and 0.30}'
+                ),
+            },
+            {"role": "user", "content": rendered_inputs},
+        ]
 
     @property
     def spread_actions(self) -> tuple[str, ...]:

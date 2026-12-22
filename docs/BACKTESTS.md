@@ -58,6 +58,9 @@ When `curve` is present, the report also calculates day-7 percent error as:
 
 Actual totals are measured over a longer public window than the 7-day curve, so the day-7 error is only a short-horizon check. Seed cases currently have no recorded day curve.
 
+## Cold-start note (Job 050)
+Live runs can start from the launcher's current reach — the audience they already have, fitted to the launch's realm and languages (Job 050). The backtest cases carry no launch-time reach data: nobody recorded what these projects' creators could reach on launch day. Every backtest therefore runs in cold-start mode (base 0), exactly as runs behaved before Job 050, and the published backtest numbers are unchanged by it.
+
 ## Honest limits
 - Seed sample is small.
 - Seed star totals are approximate public totals, not exact counts.

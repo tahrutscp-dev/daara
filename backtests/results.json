@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-15T18:55:56.745161+00:00",
-  "provider": "deepseek",
-  "model": "mock",
-  "demo": true,
-  "stamp": "DEMO \u2014 mock provider, not a real prediction",
+  "generated_at": "2026-12-22T06:03:03.497046+00:00",
+  "provider": "openai-compatible",
+  "model": "deepseek-chat",
+  "demo": false,
+  "stamp": "Provider: openai-compatible (deepseek-chat), run 2026-12-22T06:03:03.497046+00:00",
   "agent_count": 100,
   "seed": 42,
   "cases": [
@@ -15,15 +15,15 @@
       "predicted_curve": [
         {
           "day": 1,
-          "value": 1500
+          "value": 45000
         },
         {
           "day": 3,
-          "value": 7000
+          "value": 150000
         },
         {
           "day": 7,
-          "value": 10000
+          "value": 250000
         }
       ],
       "actual_curve": [],
@@ -35,14 +35,199 @@
       "predicted_direction": "viral",
       "actual_direction": "viral",
       "direction_match": true,
-      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook": "AutoGPT is the fastest-growing 'star it, don't run it' repo in AI: 250k stars built on a claim ('fully autonomous') that every developer immediately translates into 'unsandboxed while-loop with a token budget' \u2014 the spread angle is to own that tension explicitly and become the reference for safe autonomous agents rather than the cautionary tale.",
       "hook_note": "The demo loops of an agent reasoning out loud, searching the web, and writing its own prompts went viral on Twitter and drove a wave of agent experiments.",
       "top_changes": [
-        "Clarify the public demo example.",
-        "Add an explicit confidence disclaimer.",
-        "Tighten the tail-risk wording in week one."
+        "Rewrite the first paragraph to lead with the guardrail story: state plainly that it executes code and writes files, that sandboxing and step/token budgets are the primary design constraints, and that the default configuration is locked down \u2014 remove 'fully autonomous' as the headline claim and replace it with 'goal-driven agent loop with hard limits'.",
+        "Add a top-level 'Safety and limits' section directly under the intro with concrete defaults (containerized execution, filesystem allowlist, max steps, max spend, kill switch) plus a one-line 'Do not run this on a machine with credentials or production data' warning, so the first thing a skeptical reader sees is that you already know the footgun.",
+        "Add a 'What this is / is not' block and a short 'Known failure modes' list (looping on the same search, token burn, no evals yet) with links to the roadmap for sandboxing and an eval harness \u2014 pre-empting the criticism turns the top comment from 'liability' into 'they're honest about it'."
       ],
-      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+      "killer_comment": "'Fully autonomous' is doing a lot of work here \u2014 this is a while-loop with shell access and no sandbox. I starred it to watch the trajectory, not to run it near anything I care about."
+    },
+    {
+      "slug": "awesome",
+      "repo": "sindresorhus/awesome",
+      "pack": "github",
+      "launch_date": "2014-07-11",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 81000
+        },
+        {
+          "day": 3,
+          "value": 189000
+        },
+        {
+          "day": 7,
+          "value": 364500
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 365000,
+      "outcome_as_of": "2026-12-19",
+      "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "Curation is the product: sell awesome as a maintained quality standard and inclusion gate, not a link directory \u2014 the gatekeeping is what makes it the internet's sanest index.",
+      "hook_note": "It created a genre: thousands of awesome lists followed the format, and every one of them linked back to the original index.",
+      "top_changes": [
+        "Lead the README with an explicit quality bar and inclusion criteria (what gets in, what gets rejected, how often lists are re-reviewed), so 'curated' stops doing all the work.",
+        "Add visible freshness and maintenance signals to the top-level index \u2014 last-reviewed date and active-maintainer status per list \u2014 plus a stated policy for pruning stale or link-rotted entries.",
+        "Reframe positioning from 'a list of lists' to 'the review layer for topic resource lists': document the linter, PR review process, and maintainer handoff path so the standard and its labor are concrete, not implied."
+      ],
+      "killer_comment": "Useful index, but 'curated' is doing a lot of work here \u2014 half these lists are link graveyards maintained by one person who stopped caring in 2019, and the PR backlog means the quality bar is aspirational, not enforced."
+    },
+    {
+      "slug": "build-your-own-x",
+      "repo": "codecrafters-io/build-your-own-x",
+      "pack": "github",
+      "launch_date": "2018-05-23",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 28800
+        },
+        {
+          "day": 3,
+          "value": 77400
+        },
+        {
+          "day": 7,
+          "value": 171000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 415000,
+      "outcome_as_of": "2026-12-19",
+      "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "The strongest spread angle is not \"learn to code\" but \"the internet's canonical map of build-from-scratch tutorials\" \u2014 a single bookmarkable index that turns everyday tools (Git, Redis, Docker, a shell) into a curriculum, riding the durable anti-framework-churn sentiment while explicitly owning link rot as a trust feature.",
+      "hook_note": "The list format was endlessly shareable and bookmarkable; every 'build your own' tutorial published anywhere pointed back to it.",
+      "top_changes": [
+        "Add a per-entry \"last verified\" date plus a visible dead-link report badge, and state the maintenance cadence in the first screen \u2014 convert the #1 objection (\"half these links are stale\") into evidence of active curation.",
+        "Lead the README with a 30-second \"pick your target\" table (Git, Redis, Docker, database, shell, compiler) showing language, difficulty, and estimated hours, so the list stops reading as \"just links\" and starts functioning as a curriculum.",
+        "Rewrite the positioning line from \"Master programming by recreating your favorite technologies\" to a maintenance promise: \"A curated, verified index of build-from-scratch tutorials \u2014 every entry checked for liveness and language match, updated monthly,\" with a one-line contribution path for reporting dead links."
+      ],
+      "killer_comment": "It's just a list of links, and a curated index needs curation, not collection \u2014 half the tutorials I tried were stale, dead, or assumed I already knew the hard part, so 'curated' here means 'last updated 2021' and I can't recommend it to my team without a verified date per entry."
+    },
+    {
+      "slug": "coding-interview-university",
+      "repo": "jwasham/coding-interview-university",
+      "pack": "github",
+      "launch_date": "2016-06-05",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 50000
+        },
+        {
+          "day": 3,
+          "value": 122500
+        },
+        {
+          "day": 7,
+          "value": 250000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 335000,
+      "outcome_as_of": "2026-12-19",
+      "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "It's not a curriculum, it's a receipt \u2014 the checkboxes and ordering prove one self-taught dev actually finished this path into a big-tech job, which is why it keeps getting passed around.",
+      "hook_note": "The personal story plus the checkbox-complete syllabus made it the plan self-taught developers adopted as their own, and progress posts kept it circulating for years.",
+      "top_changes": [
+        "Lead with the receipt, not the promise: open with 'this is the exact syllabus I finished before getting hired at Amazon' and add a one-line honesty note that the plan didn't get me hired, the months of grinding did.",
+        "Add a 'Start here / cut it down' section up top: a 6-week minimum viable path for people interviewing now, plus a warning not to treat the full list as a prerequisite before applying \u2014 explicitly tell readers to treat it as a map, not a mandate.",
+        "Label the scope honestly in the header (e.g. 'multi-month, years if you do the systems section') and surface progress framing \u2014 a visible phase breakdown and estimated hours per section \u2014 so the checkbox list reads as finite and finishable rather than an infinite backlog."
+      ],
+      "killer_comment": "A checklist of links is not a degree \u2014 most people who star this will never finish the systems section, and the plan didn't get him hired, the months of grinding did. Bookmark it, don't worship it."
+    },
+    {
+      "slug": "developer-roadmap",
+      "repo": "kamranahmedse/developer-roadmap",
+      "pack": "github",
+      "launch_date": "2017-03-01",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 72000
+        },
+        {
+          "day": 3,
+          "value": 220500
+        },
+        {
+          "day": 7,
+          "value": 450000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 345000,
+      "outcome_as_of": "2026-12-19",
+      "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "Position the roadmaps as a map of the territory, not a checklist to finish \u2014 the one reframe that turns the community's biggest criticism into the repo's clearest promise.",
+      "hook_note": "The visual charts answered a question every learner Googles; the roadmaps became the default link shared whenever someone asked what to learn next.",
+      "top_changes": [
+        "Lead the README with a 'Map, not a checklist' callout: state plainly that you do not need every node, that depth comes from building, and that the charts are orientation rather than a syllabus or gatekeeping test.",
+        "Add a 'How to use a roadmap' block with a minimum-viable-path per role (e.g. the ~10 nodes to ship a first project) and a 'skip these until you need them' tier, so the breadth stops paralyzing juniors.",
+        "Acknowledge that the charts are opinionated and change often: publish dated/versioned roadmap snapshots and a short changelog so mentors can pin a version and learners can see what moved."
+      ],
+      "killer_comment": "I starred this for my juniors, but I have to tell them to ignore half of it \u2014 the charts read like a syllabus to complete, and the ordering shifts under you with no version to pin. Great map, dangerous as a mandate."
+    },
+    {
+      "slug": "free-programming-books",
+      "repo": "EbookFoundation/free-programming-books",
+      "pack": "github",
+      "launch_date": "2013-10-12",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 450000
+        },
+        {
+          "day": 3,
+          "value": 1242000
+        },
+        {
+          "day": 7,
+          "value": 1800000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 385000,
+      "outcome_as_of": "2026-12-19",
+      "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "The strongest spread angle: this is the rare 'awesome list' that survives because humans prune it \u2014 spread the maintenance discipline (dead-link sweeps, by-language curation), not the star count, because the star count is already everyone's first sentence and the maintenance is what nobody else can claim.",
+      "hook_note": "It became the default answer to 'where can I learn this for free' \u2014 a list so useful that contributing to it became a first open-source contribution for thousands of developers.",
+      "top_changes": [
+        "Lead the README with a visible maintenance section: last dead-link sweep date, link-check cadence, and the number of entries pruned in the last 12 months \u2014 turn the invisible labor into the headline proof point.",
+        "Add a one-click 'report a dead or stale link' flow (issue template + badge in every language section) so skeptics can verify freshness and contributors have an obvious first PR, directly answering the recurring link-rot objection.",
+        "Reframe positioning from 'one of the most-starred repos on GitHub' to 'a human-curated index, sorted by subject and human language' \u2014 demote the star count to a footnote and promote the multilingual coverage and Foundation stewardship."
+      ],
+      "killer_comment": "Love the list, but link rot is the whole ballgame \u2014 half the 'free' books I clicked were dead or moved, and a stale list is worse than no list. Without a visible pruning cadence and a dead-link report flow, the star count is just a monument to good intentions."
     },
     {
       "slug": "langchain",
@@ -52,15 +237,15 @@
       "predicted_curve": [
         {
           "day": 1,
-          "value": 1900
+          "value": 120000
         },
         {
           "day": 3,
-          "value": 6300
+          "value": 277500
         },
         {
           "day": 7,
-          "value": 10000
+          "value": 682500
         }
       ],
       "actual_curve": [],
@@ -72,14 +257,14 @@
       "predicted_direction": "viral",
       "actual_direction": "viral",
       "direction_match": true,
-      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook": "The strongest spread angle is 'one interface, any model' \u2014 lead with a side-by-side demo of the same chain running unchanged on OpenAI, Anthropic, and local models, making provider-switching the headline proof rather than a footnote promise.",
       "hook_note": "The abstraction layer arrived just as engineers needed a common way to stitch together prompts, retrieval, memory, and tools, becoming the default framework for early LLM applications.",
       "top_changes": [
-        "Clarify the public demo example.",
-        "Add an explicit confidence disclaimer.",
-        "Tighten the tail-risk wording in week one."
+        "Replace the abstract feature list with a single runnable 20-line example that swaps providers via one config flag, so the 'standard interface' claim is demonstrated, not asserted.",
+        "Add a 'Production Reality' section that names known provider quirks, shows how to drop down to raw provider APIs, and links to observability/cost-tracking patterns \u2014 defusing the 'thin wrapper leaks' objection.",
+        "State API stability explicitly: mark which abstractions are stable vs. experimental, publish a changelog/deprecation policy, and link 2-3 real production apps built on it instead of only a quickstart."
       ],
-      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+      "killer_comment": "Every provider switch still leaks provider-specific quirks, so the 'standard interface' promise is doing a lot of work here \u2014 and with the API churning weekly, I'll watch it, not build on it."
     },
     {
       "slug": "ollama",
@@ -89,15 +274,15 @@
       "predicted_curve": [
         {
           "day": 1,
-          "value": 1000
+          "value": 72000
         },
         {
           "day": 3,
-          "value": 8700
+          "value": 216000
         },
         {
           "day": 7,
-          "value": 10000
+          "value": 450000
         }
       ],
       "actual_curve": [],
@@ -109,14 +294,14 @@
       "predicted_direction": "viral",
       "actual_direction": "viral",
       "direction_match": true,
-      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook": "The one-command local LLM runner that turns a weekend of quantization yak-shaving into a single binary \u2014 the abstraction everyone was waiting for before they'd trust local inference on real hardware.",
       "hook_note": "The polished one-command local model experience and broad model library made it a default tool for developers who wanted local inference without setup friction.",
       "top_changes": [
-        "Clarify the public demo example.",
-        "Add an explicit confidence disclaimer.",
-        "Tighten the tail-risk wording in week one."
+        "Lead the README with a hardware capability table (Apple Silicon vs. NVIDIA vs. AMD vs. CPU-only) showing which models and quantizations run at what memory footprint, so the 'will it work on my machine' question is answered before install.",
+        "Add a visible 'What's bundled' section stating the pinned llama.cpp version, default quantization level, and how model licenses are surfaced at pull time, turning the recurring transparency skepticism into a trust signal.",
+        "Replace the generic API mention with a concrete OpenAI-compatible endpoint example plus a copy-pasteable benchmark snippet (tokens/sec, peak RAM/VRAM) so teams can verify performance and CI suitability before committing."
       ],
-      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+      "killer_comment": "This is just a thin wrapper around llama.cpp \u2014 I still can't tell from the README which quantizations my GPU will actually fit, what version of llama.cpp is bundled, or whether the models I pull are licensed for commercial use, so I'm not moving anything off the cloud until that's documented."
     },
     {
       "slug": "shadcn-ui",
@@ -126,15 +311,15 @@
       "predicted_curve": [
         {
           "day": 1,
-          "value": 2900
+          "value": 30600
         },
         {
           "day": 3,
-          "value": 10000
+          "value": 99000
         },
         {
           "day": 7,
-          "value": 10000
+          "value": 180000
         }
       ],
       "actual_curve": [],
@@ -146,14 +331,88 @@
       "predicted_direction": "viral",
       "actual_direction": "viral",
       "direction_match": true,
-      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook": "Own your UI: copy-paste components end years of fighting node_modules overrides, breaking changes, and opinionated defaults \u2014 with Radix accessibility and Tailwind styling included for free.",
       "hook_note": "The copy-paste ownership model and beautiful, accessible defaults made it the go-to component starting point for React and Tailwind projects.",
       "top_changes": [
-        "Clarify the public demo example.",
-        "Add an explicit confidence disclaimer.",
-        "Tighten the tail-risk wording in week one."
+        "Lead the README with the ownership payoff, not the mechanism: open with \"No more fighting node_modules overrides or breaking changes \u2014 you own the code\" before explaining that components are copied, not installed.",
+        "Add a dedicated \"Maintenance & Ownership\" section that directly addresses the strongest objection: what you own (security patches, upgrades, versioning), when copy-paste is worth it (design systems that customize heavily), and when it isn't (teams without discipline) \u2014 plus recommended update workflows.",
+        "Reframe the pitch around design systems and team velocity: replace the generic \"includes buttons, dialogs, dropdown menus\" list with outcome-focused language like \"your design system finally moves at your pace, with accessible Radix primitives as the foundation.\""
       ],
-      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+      "killer_comment": "Copy-paste components are great until the first accessibility CVE or breaking Radix upgrade \u2014 now every team has to audit and patch their own fork, and half of them won't. This is a maintenance trap disguised as freedom."
+    },
+    {
+      "slug": "starfish-self",
+      "repo": "tahrutscp-dev/starfish",
+      "pack": "github",
+      "launch_date": "2026-12-15",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 1080
+        },
+        {
+          "day": 3,
+          "value": 4800
+        },
+        {
+          "day": 7,
+          "value": 11640
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 0,
+      "outcome_as_of": "2026-12-15",
+      "source_note": "Outcome pending. Prediction runs before launch, published timestamped, scored day 1/3/7 in public. No outcome yet.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "flat",
+      "direction_match": false,
+      "hook": "Publish-your-own-forecast accountability: Starfish is the rare launch that pre-registers its own day 1/3/7 star curve before shipping, turning the README into a falsifiable public scoreboard \u2014 the timestamped miss is the product, not the 15-dimension cards.",
+      "hook_note": "Pending",
+      "top_changes": [
+        "Lead with the pre-registered receipt: put the timestamped day 1/3/7 prediction and a live 'predicted vs. actual' table at the very top of the README, above any mention of agents or dimensions, so the first scroll proves the claim is checkable.",
+        "Demote the 'hundreds of AI agents, fifteen-dimension cards' framing to a footnote and replace it with the scoring method: one paragraph on how the curve is computed, what inputs are used, and a link to the raw prediction file and scoring script.",
+        "Add a calibration section with at least three backtested real launches showing predicted vs. actual day 7, plus an explicit 'we missed by X%' line \u2014 ship the miss before someone asks for it."
+      ],
+      "killer_comment": "The timestamped self-prediction is the only falsifiable thing here \u2014 everything else is a prompt loop wearing a fifteen-dimension costume. Until you post day-7 actuals against the curve and a backtest on repos you didn't pick, this is astrology with a changelog."
+    },
+    {
+      "slug": "the-art-of-command-line",
+      "repo": "jlevy/the-art-of-command-line",
+      "pack": "github",
+      "launch_date": "2015-05-01",
+      "predicted_curve": [
+        {
+          "day": 1,
+          "value": 58500
+        },
+        {
+          "day": 3,
+          "value": 189000
+        },
+        {
+          "day": 7,
+          "value": 450000
+        }
+      ],
+      "actual_curve": [],
+      "stars_total": 165000,
+      "outcome_as_of": "2026-12-19",
+      "source_note": "Approximate public GitHub star count as of late 2026; recorded from public repo page knowledge, not scraped. Day 1/3/7 curve not recorded, so no curve error is scored for this case.",
+      "curve_errors": [],
+      "error_pct": null,
+      "predicted_direction": "viral",
+      "actual_direction": "viral",
+      "direction_match": true,
+      "hook": "The one-page promise is the product: position it as the highest-value-per-minute reference an engineer can finish today and still use in year ten \u2014 curation, not completeness, is the moat against every 400-page book and every man page.",
+      "hook_note": "One page, zero setup, immediately useful \u2014 it became the link senior engineers send juniors, and translations multiplied its reach.",
+      "top_changes": [
+        "Retitle and reframe the first line from 'Master the command line' to 'The command line, curated: the 100 things worth knowing, in one page' \u2014 the mastery claim invites the 'it's just a cheat sheet' dismissal, while curation is the defensible claim skeptics themselves concede.",
+        "Add a two-line 'Who this is for / What it is not' block at the top: an onboarding reference and refresher for working engineers, explicitly not a beginner tutorial or a comprehensive manual \u2014 this preempts the 'assumes you know what a pipe is' critique and the 'half of it is man with better marketing' critique in one move.",
+        "Add a dated maintenance line and a 'keep it current' contribution note ('curated as of <year>; PRs that remove dated tools are as welcome as ones that add new ones') plus a single canonical-language pointer, so the 2015-era list and translation-sprawl complaints read as active curation rather than neglect."
+      ],
+      "killer_comment": "This is a 2015 cheat sheet with a 2024 star count \u2014 half of it is `man` with better marketing, a few tools are dated, and 'master the command line' is a stretch for a page that assumes you already know what a pipe is. I starred it because I'll come back to it, not because I learned anything new."
     },
     {
       "slug": "whisper",
@@ -163,15 +422,15 @@
       "predicted_curve": [
         {
           "day": 1,
-          "value": 0
+          "value": 187000
         },
         {
           "day": 3,
-          "value": 4100
+          "value": 459000
         },
         {
           "day": 7,
-          "value": 10000
+          "value": 850000
         }
       ],
       "actual_curve": [],
@@ -183,19 +442,19 @@
       "predicted_direction": "viral",
       "actual_direction": "viral",
       "direction_match": true,
-      "hook": "[DEMO] A calm, durable improvement path emerges.",
+      "hook": "The size ladder is the spread engine: tiny/base run on a laptop CPU with no API key, which turns Whisper from a benchmark into a weekend side-project \u2014 but the same ladder creates a trust gap, because 'robust' and 'multilingual' are asserted without WER numbers on noisy, accented audio, and 680k hours of scraped audio invites consent and licensing objections that the README never answers.",
       "hook_note": "The model's accuracy and ease of use made it the default open speech-to-text tool, with many projects building on it.",
       "top_changes": [
-        "Clarify the public demo example.",
-        "Add an explicit confidence disclaimer.",
-        "Tighten the tail-risk wording in week one."
+        "Lead with a hardware-to-model table (tiny/base/small/medium/large: VRAM, relative speed, laptop-CPU viability) placed above the fold, so 'can I actually run this?' is answered in five seconds instead of buried in model docs.",
+        "Add a short 'Limitations and known failure modes' section that states plainly: hallucinations on silence/music, large-checkpoint VRAM requirements, and the training-data provenance and licensing status \u2014 pre-empting the two questions that dominate every thread.",
+        "Replace adjective claims ('better than existing ASR', 'robust') with a benchmark block: WER by model size on a few public noisy and accented sets, plus the exact one-line CLI command and sample output so readers can reproduce a number themselves."
       ],
-      "killer_comment": "The demo is clear, but the disclaimer makes it trustworthy."
+      "killer_comment": "The size ladder is great and the CLI is one command, but 'robust' is doing a lot of work here \u2014 there are no WER numbers on noisy or accented audio, no license clarity on 680k hours of scraped data, and no mention that it hallucinates on silence. I can't put this in front of my team until those three are answered in the README."
     }
   ],
   "summary": {
-    "count": 5,
-    "direction_matches": 5,
+    "count": 12,
+    "direction_matches": 11,
     "mean_abs_pct_error_day7": null
   }
 }

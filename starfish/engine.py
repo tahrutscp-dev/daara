@@ -7,7 +7,13 @@ from .packs import get_pack
 from .personas import build_roster
 from .prompts import get_pack_prompts
 from .providers import MockChatClient, OpenAICompatibleClient
-from .simulation import SimulationBudget, aggregate_curve, run_days, synthesize
+from .simulation import (
+    SimulationBudget,
+    aggregate_curve,
+    estimate_launch_reach,
+    run_days,
+    synthesize,
+)
 from .transcript import build_transcript
 from .vault_client import ScoreRequest, resolve_convergence_score
 
@@ -57,7 +63,13 @@ _SECTOR_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def _sector_from_inputs(inputs: dict) -> str | None:
     """Pick a sector label from input text, or None for the pack default."""
-    text = " ".join(str(value) for value in inputs.values()).lower()
+    # Job 050: reach entries are audience data, not launch text — a
+    # channel named "github" must not steer the roster's sector.
+    text = " ".join(
+        str(value)
+        for key, value in inputs.items()
+        if key not in ("reach_channels", "launch_languages")
+    ).lower()
     best: str | None = None
     best_hits = 0
     for sector, keywords in _SECTOR_KEYWORDS:
@@ -84,7 +96,7 @@ def run_simulation(
     client: Any = None,
     seed: int = 42,
     budget: SimulationBudget | None = None,
-    reachable_audience: int = 10000,
+    reachable_audience: int | None = None,
     vault_client: Any = None,
 ) -> SimulationResult:
     """Run a viral-prediction simulation for a supported Starfish pack.
@@ -117,6 +129,20 @@ def run_simulation(
     if budget is None:
         budget = SimulationBudget()
 
+    # Job 049: the pond is a property of the launch, not a constant.
+    # No caller-supplied audience means the model estimates it from
+    # the launch's own inputs; an explicit value still wins.
+    # Job 050: the same estimate call also fits the launcher's entered
+    # reach (if any) into an effective base. Caller-supplied audience
+    # keeps the pre-050 behaviour exactly: no estimate call, no base.
+    reach_estimate = None
+    if reachable_audience is None:
+        reach_estimate = estimate_launch_reach(client, prompts, inputs)
+        reachable_audience = reach_estimate["audience"]
+        audience_source = reach_estimate["source"]
+    else:
+        audience_source = "caller"
+
     transcript_turns: list = []
     day_summaries, tracker = run_days(
         client,
@@ -128,6 +154,23 @@ def run_simulation(
         seed=seed,
     )
     curve = aggregate_curve(day_summaries, agent_count, reachable_audience)
+
+    # Job 050: a launch with a real base starts where it actually
+    # starts. Day 1 is floored at the fitted base's week-one
+    # activation, never above the pond; later points keep the curve
+    # non-decreasing. A cold launch (no reach, or a base that fits
+    # to zero) leaves the curve exactly as Job 049 produced it.
+    base_day1 = 0
+    if reach_estimate is not None:
+        effective_base = reach_estimate["effective_base"]
+        activation_rate = reach_estimate["activation_rate"]
+        if effective_base > 0 and activation_rate:
+            base_day1 = min(
+                reachable_audience, int(round(effective_base * activation_rate))
+            )
+    if base_day1 > 0:
+        curve = tuple((day, max(value, base_day1)) for day, value in curve)
+
     synth = synthesize(client, prompts, inputs, curve, day_summaries, tracker, budget)
 
     is_mock = bool(getattr(client, "is_mock", False)) or isinstance(client, MockChatClient)
@@ -140,12 +183,30 @@ def run_simulation(
         "provider": config.provider,
         "model": resolved_model,
         "reachable_audience": reachable_audience,
+        "audience_source": audience_source,
         "days": 7,
         "day_summaries": [dataclasses.asdict(summary) for summary in day_summaries],
         "curve_unit": curve_unit,
         "curve_label": curve_label,
         "spread_actions": spread_actions,
     }
+
+    # Job 050: stamp the base only when reach was entered, so a cold
+    # run's metadata is exactly what Job 049 produced. The day-7 split
+    # always sums to the curve's day-7 value.
+    if reach_estimate is not None and reach_estimate["reach"]["has_reach"]:
+        day7_value = curve[-1][1] if curve else 0
+        base_share = min(base_day1, day7_value)
+        metadata["reach_inputs"] = {
+            "channels": reach_estimate["reach"]["entries"],
+            "languages": reach_estimate["reach"]["languages"],
+        }
+        metadata["channel_fits"] = reach_estimate["channel_fits"]
+        metadata["effective_base"] = reach_estimate["effective_base"]
+        metadata["base_activation_rate"] = reach_estimate["activation_rate"]
+        metadata["base_day1"] = base_day1
+        metadata["day7_base_share"] = base_share
+        metadata["day7_new_reach"] = day7_value - base_share
 
     score_request = ScoreRequest(
         pack_slug=pack_slug,

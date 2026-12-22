@@ -5,6 +5,7 @@ from typing import Any
 
 from .personas import Agent, order_roster_for_day
 from .providers import Usage
+from .reach import parse_reach
 from .transcript import turns_for_batch
 
 
@@ -152,6 +153,104 @@ def parse_batch_reaction(content: str, batch_size: int) -> dict:
         "sentiment": sentiment,
         "notable_comment": notable_comment,
     }
+
+
+AUDIENCE_MIN = 1000
+AUDIENCE_MAX = 5_000_000
+AUDIENCE_FALLBACK = 10000
+
+
+def estimate_reachable_audience(client: Any, prompts: Any, inputs: dict) -> tuple[int, str]:
+    """Job 049: size this launch's pond with one provider call.
+
+    Returns ``(audience, source)`` where source is ``model_estimate``
+    or ``fallback``. Any failure — transport, malformed JSON, a value
+    that is not a number — falls back to the historical default; an
+    estimate can never crash a run. Valid values are clamped to
+    [AUDIENCE_MIN, AUDIENCE_MAX].
+    """
+    try:
+        result = client.complete(prompts.audience_messages(inputs))
+        data = json.loads(result.content)
+        value = data.get("reachable_audience") if isinstance(data, dict) else None
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return AUDIENCE_FALLBACK, "fallback"
+        audience = int(round(float(value)))
+        audience = max(AUDIENCE_MIN, min(AUDIENCE_MAX, audience))
+        return audience, "model_estimate"
+    except Exception:
+        return AUDIENCE_FALLBACK, "fallback"
+
+
+ACTIVATION_MIN = 0.01
+ACTIVATION_MAX = 0.30
+ACTIVATION_FALLBACK = 0.05
+
+
+def estimate_launch_reach(client: Any, prompts: Any, inputs: dict) -> dict:
+    """Job 050: size the pond and, when reach was entered, fit the base.
+
+    One provider call — the same STARFISH_AUDIENCE call Job 049 makes.
+    With no reach entered this returns exactly what
+    :func:`estimate_reachable_audience` returns, plus zero base fields,
+    and the messages sent are the Job 049 messages unchanged.
+
+    With reach entered, the call also returns per-channel fit shares
+    and a base activation rate, parsed independently of the pond: a
+    flubbed pond still falls back as before without erasing a usable
+    base, and unusable fit data simply means an effective base of
+    zero. ``effective_base = sum(count * fit)`` over entered channels;
+    a channel the reply does not judge counts as fit 0. An estimate
+    can never crash a run.
+    """
+    reach = parse_reach(inputs)
+    estimate = {
+        "audience": AUDIENCE_FALLBACK,
+        "source": "fallback",
+        "effective_base": 0,
+        "activation_rate": None,
+        "channel_fits": {},
+        "reach": reach,
+    }
+    try:
+        result = client.complete(prompts.audience_messages(inputs))
+        data = json.loads(result.content)
+    except Exception:
+        return estimate
+    if not isinstance(data, dict):
+        return estimate
+
+    value = data.get("reachable_audience")
+    if not isinstance(value, bool) and isinstance(value, (int, float)):
+        audience = int(round(float(value)))
+        estimate["audience"] = max(AUDIENCE_MIN, min(AUDIENCE_MAX, audience))
+        estimate["source"] = "model_estimate"
+
+    if not reach["has_reach"]:
+        return estimate
+
+    raw_fits = data.get("channel_fits")
+    fits: dict[str, float] = {}
+    if isinstance(raw_fits, dict):
+        for channel in reach["channels"]:
+            fit = raw_fits.get(channel)
+            if isinstance(fit, bool) or not isinstance(fit, (int, float)):
+                fits[channel] = 0.0
+            else:
+                fits[channel] = max(0.0, min(1.0, float(fit)))
+    if fits:
+        estimate["channel_fits"] = fits
+        estimate["effective_base"] = int(
+            round(sum(count * fits[channel] for channel, count in reach["channels"].items()))
+        )
+        rate = data.get("base_activation_rate")
+        if isinstance(rate, bool) or not isinstance(rate, (int, float)):
+            estimate["activation_rate"] = ACTIVATION_FALLBACK
+        else:
+            estimate["activation_rate"] = max(
+                ACTIVATION_MIN, min(ACTIVATION_MAX, float(rate))
+            )
+    return estimate
 
 
 def aggregate_curve(

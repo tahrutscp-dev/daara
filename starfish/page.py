@@ -5,6 +5,7 @@ import json
 
 from .config import DEFAULT_MODELS, PROVIDERS
 from .packs import list_packs
+from .reach import REACH_CHANNELS
 from .share_card import render_share_links_html
 
 FAVICON_HREF = (
@@ -46,8 +47,10 @@ _DEMO_PAGE_STYLE = """
         .tagline { color: var(--muted); margin-top: 0; }
         .intro { color: var(--muted); max-width: 720px; }
         .demo-note, .demo-banner { background: rgba(45,212,175,0.08); border: 1px solid var(--hero-border); border-radius: 14px; padding: 0.75rem 1rem; color: var(--text); margin: 1rem 0; }
-        .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
-        .demo-case-card { display: block; background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 20px; padding: 1.5rem; text-decoration: none; color: var(--text); box-shadow: 0 10px 34px rgba(0,0,0,0.35); transition: border-color 0.2s, transform 0.2s; }
+        .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 1.5rem 0; }
+        .demo-case-card { display: block; background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 20px; padding: 0; overflow: hidden; text-decoration: none; color: var(--text); box-shadow: 0 10px 34px rgba(0,0,0,0.35); transition: border-color 0.2s, transform 0.2s; }
+        .demo-case-img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: rgba(255,255,255,0.04); }
+        .demo-case-body { padding: 1.25rem 1.5rem 1.5rem; }
         .demo-case-card:hover { border-color: var(--teal); transform: translateY(-3px); color: var(--text); text-decoration: none; }
         .demo-case-card h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
         .demo-case-card p { margin: 0.25rem 0; color: var(--muted); }
@@ -80,7 +83,10 @@ _DEMO_PAGE_STYLE = """
             .card { padding: 1.25rem; border-radius: 16px; }
             footer { padding: 1rem 16px 2rem; }
         }
-        @media (max-width: 480px) {
+        @media (max-width: 1024px) {
+            .demo-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
             .demo-grid { grid-template-columns: 1fr; }
         }
 """
@@ -307,6 +313,37 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
     pack_display_names_json = json.dumps(pack_display_names).replace("</", "<\\/")
     pack_field_map_json = json.dumps(pack_field_map).replace("</", "<\\/")
     initial_inputs_heading = html.escape(f"{selected_display} inputs")
+
+    # Job 050: the shared "Your current reach" section. Every field is
+    # optional; blank means a cold launch, exactly as before.
+    reach_ro = " readonly" if demo_only else ""
+    reach_fields_html = []
+    for channel_key, channel_label in REACH_CHANNELS:
+        reach_fields_html.append(
+            f'<label class="field" for="reach_{channel_key}">'
+            f'<span class="field-label">{html.escape(channel_label)}</span>'
+            f'<input type="number" min="0" step="1" class="reach-input" id="reach_{channel_key}" '
+            f'name="reach_{channel_key}" placeholder="0"{reach_ro}>'
+            f"</label>"
+        )
+    reach_section_html = (
+        '<section class="card" aria-labelledby="reach-heading">'
+        '<h2 id="reach-heading">Your current reach (optional)</h2>'
+        '<p class="hint">The audience you already have, from your own accounts. '
+        "Starfish starts the prediction from that base and works outward. "
+        "Counts are self-reported — never fetched, never checked. "
+        "Leave every box blank for a cold launch.</p>"
+        + "".join(reach_fields_html)
+        + '<label class="field" for="reach_languages">'
+        '<span class="field-label">Launch languages</span>'
+        f'<input type="text" class="reach-input" id="reach_languages" name="reach_languages" '
+        f'placeholder="English" value="English"{reach_ro}>'
+        '<span class="hint">The languages the launch itself is in, comma-separated. '
+        "A language opens the slice of your base that lives in it.</span>"
+        "</label>"
+        "</section>"
+    )
+    reach_channel_keys_json = json.dumps([key for key, _ in REACH_CHANNELS]).replace("</", "<\\/")
 
     page = """<!DOCTYPE html>
 <html lang="en">
@@ -734,6 +771,8 @@ __PACK_OPTIONS__
 __PACK_INPUTS__
       </section>
 
+__REACH_SECTION__
+
       <section class="card" aria-labelledby="simulation-heading">
         <h2 id="simulation-heading">Simulation settings</h2>
 
@@ -864,6 +903,7 @@ __PROVIDER_OPTIONS__
       const MODEL_DEFAULTS = __MODEL_DEFAULTS_JSON__;
       const PACK_DISPLAY_NAMES = __PACK_DISPLAY_NAMES_JSON__;
       const PACK_FIELD_MAP = __PACK_FIELD_MAP_JSON__;
+      const REACH_CHANNEL_KEYS = __REACH_CHANNEL_KEYS_JSON__;
 
       const packRadios = Array.from(document.querySelectorAll('input[name="pack"]'));
       const packInputFields = Array.from(document.querySelectorAll('.pack-inputs input, .pack-inputs textarea, .pack-inputs select'));
@@ -930,6 +970,9 @@ __PROVIDER_OPTIONS__
           field.disabled = disabled;
         });
         document.getElementById('agent_count').disabled = disabled;
+        document.querySelectorAll('.reach-input').forEach((el) => {
+          el.disabled = disabled;
+        });
         providerEl.disabled = disabled;
         modelEl.disabled = disabled;
         baseUrlEl.disabled = disabled;
@@ -1300,6 +1343,30 @@ __PROVIDER_OPTIONS__
           if (value) nonEmptyInputs += 1;
         });
 
+        // Job 050: current reach rides along when any of it is
+        // entered. Blank everywhere sends nothing, and the run is a
+        // cold launch exactly as before.
+        const reachChannels = [];
+        REACH_CHANNEL_KEYS.forEach((channel) => {
+          const el = document.getElementById('reach_' + channel);
+          const raw = el ? el.value.trim() : "";
+          if (raw) {
+            const count = parseInt(raw, 10);
+            reachChannels.push({ channel: channel, count: isNaN(count) ? raw : count });
+          }
+        });
+        if (reachChannels.length) {
+          inputs.reach_channels = reachChannels;
+        }
+        const languagesEl = document.getElementById('reach_languages');
+        const languagesRaw = languagesEl ? languagesEl.value.trim() : "";
+        if (languagesRaw) {
+          const languages = languagesRaw.split(',').map((s) => s.trim()).filter(Boolean);
+          if (languages.length) {
+            inputs.launch_languages = languages;
+          }
+        }
+
         const agentCount = parseInt(document.getElementById('agent_count').value, 10);
         const provider = providerEl.value;
         const model = modelEl.value.trim();
@@ -1431,6 +1498,8 @@ __PROVIDER_OPTIONS__
         .replace("__DEFAULT_MODEL_VALUE__", default_model_value)
         .replace("__INITIAL_INPUTS_HEADING__", initial_inputs_heading)
         .replace("__PACK_INPUTS__", pack_inputs_html)
+        .replace("__REACH_SECTION__", reach_section_html)
+        .replace("__REACH_CHANNEL_KEYS_JSON__", reach_channel_keys_json)
         .replace("__PACK_DISPLAY_NAMES_JSON__", pack_display_names_json)
         .replace("__PACK_FIELD_MAP_JSON__", pack_field_map_json)
     )
@@ -1461,6 +1530,13 @@ __PROVIDER_OPTIONS__
 
 
 
+# The Starfish demo case points at the private repo, which has no
+# public social image; its card shows the public repo's image instead.
+_DEMO_IMAGE_REPO_OVERRIDES = {
+    "tahrutscp-dev/starfish": "tahrutscp-dev/starfishpub",
+}
+
+
 def render_demo_chooser_page(cases: list, active: str = "") -> str:
     cards = []
     for case in cases:
@@ -1469,13 +1545,22 @@ def render_demo_chooser_page(cases: list, active: str = "") -> str:
         blurb = html.escape(case.get("blurb", ""), quote=True)
         launch_year = html.escape(str(case.get("launch_year", "")), quote=True)
         repo = html.escape(case.get("repo", ""), quote=True)
+        image_repo = _DEMO_IMAGE_REPO_OVERRIDES.get(
+            str(case.get("repo", "")), str(case.get("repo", ""))
+        )
+        image_url = html.escape(
+            f"https://opengraph.githubassets.com/1/{image_repo}", quote=True
+        )
         cards.append(
             f"""
             <a class="demo-case-card" href="/demo/{slug}">
+                <img class="demo-case-img" src="{image_url}" alt="" loading="lazy" onerror="this.remove()">
+                <div class="demo-case-body">
                 <h2>{name}</h2>
                 <p>{blurb}</p>
                 <p class="meta">Launched {launch_year} · {repo}</p>
                 <span class="cta">Run this demo</span>
+                </div>
             </a>
             """
         )
@@ -1495,8 +1580,8 @@ def render_demo_chooser_page(cases: list, active: str = "") -> str:
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <h2>Try the demo — pick a launch</h2>
-        <p class="intro">Pick one of these launches. Starfish replays its first seven days in minutes, then shows the backtest: what it predicted against what actually happened.</p>
-        <p class="demo-note">DEMO — demo runs use a mock provider, no key needed, results are stamped DEMO.</p>
+        <p class="intro">Pick one of these launches. You get the full run: what went in, what the crowd did with it over seven simulated days, and the backtest against what actually happened.</p>
+        <p class="demo-note">Every demo here is a real Starfish run, recorded on the live model with the outcome hidden while it ran. No key, no sign-up.</p>
         <div class="demo-grid">
             {''.join(cards)}
         </div>
@@ -1914,6 +1999,13 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
             "It will not appear in your history.</p>"
         )
 
+    note_banner = ""
+    result_note = str(result.get("note") or "").strip()
+    if result_note:
+        note_banner = (
+            f'<p class="demo-banner">{html.escape(result_note, quote=True)}</p>'
+        )
+
     closing_links = '<p><a href="/run">Run another demo</a>'
     if run_id:
         safe_run_id = html.escape(run_id, quote=True)
@@ -1934,7 +2026,7 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
     <main>
         <h1>Starfish by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
-        <p class="demo-banner">DEMO — mock provider output, not a real prediction.</p>
+        {note_banner}
         {persist_note}
         <h2>Demo result — {heading_name}</h2>
         {input_section}

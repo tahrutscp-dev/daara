@@ -1,6 +1,6 @@
 # Daara by TAHRU
 
-**An AI simulator that predicts whether your launch goes viral.** Daara rehearses your launch in front of a synthetic crowd of 100 to 1,000 agents and shows you the first seven days, in minutes, before you ship it.
+**An AI simulator that predicts whether your launch goes viral.** Daara rehearses your launch in front of a synthetic crowd of 50 to 2,000 agents and shows you the first seven days, in minutes, before you ship it.
 
 ## What it does
 
@@ -32,7 +32,7 @@ Daara can talk to DeepSeek, OpenAI, Anthropic, or any OpenAI-compatible endpoint
 
 ## Run sizes
 
-You can run crowds of 100, 250, 500, or 1000 agents. There is no hard agent cap. Bigger runs take longer but give a richer transcript and a steadier curve.
+You can run crowds of 50, 100, 250, 500, 1000, or 2000 agents — your pick on every run. Bigger runs take longer but give a richer transcript and a steadier curve.
 
 ## Backtests and prediction pages
 

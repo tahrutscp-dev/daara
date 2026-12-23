@@ -6,7 +6,7 @@ from typing import Mapping
 
 PROVIDERS = ("deepseek", "openai", "anthropic", "openai-compatible")
 
-VALID_AGENT_COUNTS = (100, 250, 500, 1000)
+VALID_AGENT_COUNTS = (50, 100, 250, 500, 1000, 2000)
 
 DEFAULT_BASE_URLS = {
     "deepseek": "https://api.deepseek.com",

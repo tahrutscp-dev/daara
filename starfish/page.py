@@ -4,7 +4,7 @@ import html
 import json
 from datetime import datetime
 
-from .config import DEFAULT_MODELS, PROVIDERS
+from .config import DEFAULT_MODELS, PROVIDERS, VALID_AGENT_COUNTS
 from .insights import build_insights
 from .packs import list_packs
 from .reach import REACH_CHANNELS
@@ -217,6 +217,16 @@ def _resolve_field_defs(slug, registry_fields):
     return resolved
 
 
+def _agent_count_options_html() -> str:
+    """Job 059: the run form's crowd sizes, generated from VALID_AGENT_COUNTS —
+    the same constant the engine validates against — so the form can never
+    offer a size the engine would refuse, or hide one it would accept."""
+    return "\n".join(
+        f'<option value="{count}"{" selected" if count == 100 else ""}>{count}</option>'
+        for count in VALID_AGENT_COUNTS
+    )
+
+
 def render_run_page(demo_only: bool = False, signed_in: bool = False, house_balance: int | None = None) -> str:
     """Return the full HTML document for the Starfish run page."""
     packs = list_packs()
@@ -322,6 +332,8 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False, house_bala
         label = html.escape(provider_labels.get(provider, provider))
         provider_options_parts.append(f'<option value="{value}"{selected_attr}>{label}</option>')
     provider_options_html = "\n".join(provider_options_parts)
+
+    agent_count_options_html = _agent_count_options_html()
 
     default_model_value = html.escape(DEFAULT_MODELS.get("deepseek", ""))
     model_defaults_json = json.dumps(DEFAULT_MODELS).replace("</", "<\\/")
@@ -829,10 +841,7 @@ __REACH_SECTION__
         <label class="field" for="agent_count">
           <span class="field-label">Agents</span>
           <select id="agent_count" name="agent_count">
-            <option value="100" selected>100</option>
-            <option value="250">250</option>
-            <option value="500">500</option>
-            <option value="1000">1000</option>
+__AGENT_COUNT_OPTIONS__
           </select>
           <span class="hint">More agents, steadier curve, higher provider cost.</span>
         </label>
@@ -1570,6 +1579,7 @@ __HOUSE_NOTE__
         .replace("__FAVICON_HREF__", FAVICON_HREF)
         .replace("__PACK_OPTIONS__", pack_options_html)
         .replace("__PROVIDER_OPTIONS__", provider_options_html)
+        .replace("__AGENT_COUNT_OPTIONS__", agent_count_options_html)
         .replace("__MODEL_DEFAULTS_JSON__", model_defaults_json)
         .replace("__DEFAULT_MODEL_VALUE__", default_model_value)
         .replace("__INITIAL_INPUTS_HEADING__", initial_inputs_heading)
@@ -2213,3 +2223,19 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
     <footer>W. T. McKnight, FRTSA, TAHRU</footer>
 </body>
 </html>"""
+
+
+# Closed packs register their run-page fields with this module (see
+# closed_packs.register_all). When THIS module is imported first, that
+# registration runs while page is still loading: closed_packs' import of
+# register_pack_input_defs fails, packs.py swallows the ImportError, and
+# every closed pack's fields silently never register — the run form loses
+# the social, launches, stories and business fields. Complete the
+# registration here, now that the module is whole. In the public tree
+# closed_packs does not exist and this is a no-op.
+try:
+    from . import closed_packs as _closed_packs
+except ImportError:
+    _closed_packs = None
+if _closed_packs is not None:
+    _closed_packs.register_page_fields()

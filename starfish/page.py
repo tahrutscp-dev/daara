@@ -2,8 +2,10 @@
 
 import html
 import json
+from datetime import datetime
 
 from .config import DEFAULT_MODELS, PROVIDERS
+from .insights import build_insights
 from .packs import list_packs
 from .reach import REACH_CHANNELS
 from .share_card import render_share_links_html
@@ -119,7 +121,7 @@ def _demo_header_html(active: str = "") -> str:
         <div class="header-inner">
             <a class="brand" href="/">
                 <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><polygon points="20,2 24,16 38,16 26,26 30,40 20,32 10,40 14,26 2,16 16,16" fill="#2dd4bf"></polygon></svg>
-                <span>Starfish by TAHRU</span>
+                <span>Daara by TAHRU</span>
             </a>
             <nav class="site-nav">
                 {nav_links}
@@ -330,7 +332,7 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
         '<section class="card" aria-labelledby="reach-heading">'
         '<h2 id="reach-heading">Your current reach (optional)</h2>'
         '<p class="hint">The audience you already have, from your own accounts. '
-        "Starfish starts the prediction from that base and works outward. "
+        "Daara starts the prediction from that base and works outward. "
         "Counts are self-reported — never fetched, never checked. "
         "Leave every box blank for a cold launch.</p>"
         + "".join(reach_fields_html)
@@ -350,7 +352,7 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Starfish by TAHRU</title>
+  <title>Daara by TAHRU</title>
   <link rel="icon" href="__FAVICON_HREF__">
   <style>
     :root {
@@ -748,7 +750,7 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
         <polygon points="50,5 61,35 95,35 67,55 79,90 50,68 21,90 33,55 5,35 39,35" fill="#2dd4bf"></polygon>
       </svg>
       <div>
-        <h1>Starfish by TAHRU</h1>
+        <h1>Daara by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it. Hundreds of AI agents play out the reaction over seven simulated days in minutes.</p>
         <nav class="site-nav" aria-label="Primary navigation">
           <a href="/">Home</a>
@@ -863,7 +865,7 @@ __PROVIDER_OPTIONS__
 
     <footer>
       <div class="byline">W. T. McKnight, FRTSA, TAHRU</div>
-      <div>Open source runs on your own key. Starfish covers zero AI costs on self-hosted runs.</div>
+      <div>Open source runs on your own key. Daara covers zero AI costs on self-hosted runs.</div>
     </footer>
   </div>
 
@@ -1241,12 +1243,12 @@ __PROVIDER_OPTIONS__
         const curveLines = curvePoints.map((point) => "Day " + point[0] + ": " + point[1] + " " + curveLabel.toLowerCase()).join("\\n");
         const topChangesLines = topChanges.map((change, index) => (index + 1) + ". " + change).join("\\n");
         const killerLine = result.killer_comment ? "Killer comment: " + result.killer_comment : "";
-        shareSummaryEl.value = (result.hook || "") + "\\n" + curveLines + "\\n\\nTop three changes:\\n" + topChangesLines + "\\n\\n" + killerLine + "\\n\\nPredicted with Starfish by TAHRU" + (resultDemo ? " (DEMO)" : "");
+        shareSummaryEl.value = (result.hook || "") + "\\n" + curveLines + "\\n\\nTop three changes:\\n" + topChangesLines + "\\n\\n" + killerLine + "\\n\\nPredicted with Daara by TAHRU" + (resultDemo ? " (DEMO)" : "");
 
         const shareEl = document.getElementById('share_links');
         if (shareEl && runId) {
           const replayUrl = window.location.origin + "/runs/" + encodeURIComponent(runId) + "/replay";
-          const shareText = "Will it go viral? " + (result.hook || "") + " Simulation by Starfish by TAHRU" + (resultDemo ? " (demo)" : "");
+          const shareText = "Will it go viral? " + (result.hook || "") + " Simulation by Daara by TAHRU" + (resultDemo ? " (demo)" : "");
           shareEl.innerHTML = "<h2>Share this run</h2>"
             + '<p><a href="' + replayUrl + '">Copy link: replay page</a> · '
             + '<a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(replayUrl) + '">Share on X</a> · '
@@ -1570,18 +1572,18 @@ def render_demo_chooser_page(cases: list, active: str = "") -> str:
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Try the demo — Starfish by TAHRU</title>
+    <title>Try the demo — Daara by TAHRU</title>
     <link rel="icon" href="{FAVICON_HREF}">
     <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
     {_demo_header_html(active)}
     <main>
-        <h1>Starfish by TAHRU</h1>
+        <h1>Daara by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <h2>Try the demo — pick a launch</h2>
         <p class="intro">Pick one of these launches. You get the full run: what went in, what the crowd did with it over seven simulated days, and the backtest against what actually happened.</p>
-        <p class="demo-note">Every demo here is a real Starfish run, recorded on the live model with the outcome hidden while it ran. No key, no sign-up.</p>
+        <p class="demo-note">Every demo here is a real Daara run, recorded on the live model with the outcome hidden while it ran. No key, no sign-up.</p>
         <div class="demo-grid">
             {''.join(cards)}
         </div>
@@ -1775,7 +1777,7 @@ def _thoughts_section_html(insights: dict, run_id: str) -> str:
         table_html = f"""
             <h3>Day by day</h3>
             <table>
-                <thead><tr><th>Day</th><th>Reached</th><th>Spread actions</th><th>Comments</th><th>Sentiment</th></tr></thead>
+                <thead><tr><th>Day</th><th>Reached</th><th>Shares</th><th>Comments</th><th>Sentiment</th></tr></thead>
                 <tbody>{''.join(rows)}</tbody>
             </table>
             {''.join(notes)}"""
@@ -1830,6 +1832,64 @@ def _patterns_section_html(insights: dict) -> str:
         </section>"""
 
 
+def _what_actually_happened_html(result: dict, case: dict | None) -> str:
+    """Job 055: the recorded demo pages state the launch's real outcome
+    under the predicted curve — the actual total with its as-of date,
+    and the direction outcome — joined by slug from
+    backtests/results.json at render time. Read-only: a slug with no
+    backtest case, or a missing/unreadable results file, renders
+    nothing. Every number comes from the recorded case; none is
+    invented here.
+    """
+    slug = ""
+    if case:
+        slug = str(case.get("slug") or "")
+    if not slug and isinstance(result, dict):
+        slug = str(result.get("demo_case") or "")
+    if not slug:
+        return ""
+
+    from .backtests import DEMO_CASE_DISPLAY, load_local_results
+
+    results = load_local_results()
+    if not results:
+        return ""
+    match = None
+    for entry in results.get("cases") or []:
+        if isinstance(entry, dict) and entry.get("slug") == slug:
+            match = entry
+            break
+    if match is None:
+        return ""
+
+    stars_total = match.get("stars_total")
+    if not isinstance(stars_total, int) or isinstance(stars_total, bool):
+        return ""
+    name = DEMO_CASE_DISPLAY.get(slug, (str(match.get("repo") or slug), ""))[0]
+
+    as_of_raw = str(match.get("outcome_as_of") or "")
+    try:
+        parsed = datetime.strptime(as_of_raw, "%Y-%m-%d")
+        as_of_text = f"{parsed.strftime('%B')} {parsed.day}, {parsed.year}"
+    except ValueError:
+        as_of_text = as_of_raw
+
+    direction_sentence = ""
+    predicted = str(match.get("predicted_direction") or "")
+    actual = str(match.get("actual_direction") or "")
+    if predicted and actual:
+        direction_sentence = (
+            f" Daara called the direction {_esc(predicted)}; "
+            f"the launch went {_esc(actual)}."
+        )
+
+    return f"""
+        <section class="card" id="what-actually-happened">
+            <h2>What actually happened</h2>
+            <p>{_esc(name)} stands at {stars_total:,} stars as of {_esc(as_of_text)}.{direction_sentence}</p>
+        </section>"""
+
+
 def render_demo_result_page(result: dict | None, comparison: dict | None, run_id: str = "", case: dict | None = None) -> str:
     if not result:
         return f"""<!doctype html>
@@ -1837,14 +1897,14 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Demo result not found — Starfish by TAHRU</title>
+    <title>Demo result not found — Daara by TAHRU</title>
     <link rel="icon" href="{FAVICON_HREF}">
     <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
     {_demo_header_html()}
     <main>
-        <h1>Starfish by TAHRU</h1>
+        <h1>Daara by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         <h2>Demo result not found</h2>
         <p>The run may have expired.</p>
@@ -1883,12 +1943,22 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
     chart_svg = _curve_chart_svg(curve, curve_label)
 
     insights = result.get("insights") if isinstance(result.get("insights"), dict) else {}
+    # Job 055: insights are derived from the result's own transcript, so
+    # rebuild them at render time when the transcript is present —
+    # recorded demos carry the wording from the day they were recorded,
+    # and the pages must speak in the current language without
+    # re-recording. A result with no usable transcript keeps the
+    # insights it arrived with.
+    fresh_insights = build_insights(result)
+    if fresh_insights.get("verdict"):
+        insights = fresh_insights
     verdict = str(insights.get("verdict") or "")
     verdict_html = ""
     if verdict:
         verdict_html = f'<p class="verdict">{html.escape(verdict, quote=True)}</p>'
 
     input_section = _input_section_html(case) if case else ""
+    outcome_section = _what_actually_happened_html(result, case)
     thoughts_section = _thoughts_section_html(insights, run_id)
     patterns_section = _patterns_section_html(insights)
 
@@ -1918,7 +1988,7 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
             comparison_section = f"""
             <section class="card" id="backtest-comparison">
                 <h2>Backtest — predicted vs what actually happened</h2>
-                <p>This is Starfish predicting its own launch. The prediction is published before launch and scored in public on day 1, 3 and 7. Outcome pending.</p>
+                <p>This is Daara predicting its own launch. The prediction is published before launch and scored in public on day 1, 3 and 7. Outcome pending.</p>
                 <p>{source_note}</p>
                 <p><a href="/backtests">See all backtests</a></p>
             </section>"""
@@ -1942,9 +2012,9 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
 
             direction_match = bool(comparison.get("direction_match"))
             if direction_match:
-                verdict = "Direction match — Starfish called the direction right."
+                verdict = "Direction match — Daara called the direction right."
             else:
-                verdict = "Direction miss — Starfish called the direction wrong."
+                verdict = "Direction miss — Daara called the direction wrong."
 
             curve_errors = comparison.get("curve_errors", []) or []
             error_rows = []
@@ -2017,14 +2087,14 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Demo result — {heading_name} — Starfish by TAHRU</title>
+    <title>Demo result — {heading_name} — Daara by TAHRU</title>
     <link rel="icon" href="{FAVICON_HREF}">
     <style>{_DEMO_PAGE_STYLE}</style>
 </head>
 <body>
     {_demo_header_html()}
     <main>
-        <h1>Starfish by TAHRU</h1>
+        <h1>Daara by TAHRU</h1>
         <p class="tagline">Predict whether something will go viral, before you publish it.</p>
         {note_banner}
         {persist_note}
@@ -2043,6 +2113,7 @@ def render_demo_result_page(result: dict | None, comparison: dict | None, run_id
                 </tbody>
             </table>
         </section>
+        {outcome_section}
         {thoughts_section}
         {patterns_section}
         <section class="card">

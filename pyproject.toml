@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tahru-starfish"
 version = "0.1.0"
-description = "Starfish by TAHRU predicts whether something will spread before you publish it."
+description = "Daara by TAHRU predicts whether something will spread before you publish it."
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 dependencies = [

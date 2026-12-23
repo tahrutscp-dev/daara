@@ -65,7 +65,7 @@ class PackPrompts:
                     "role": "system",
                     "content": (
                         "You are STARFISH_AUDIENCE, a launch-reach estimator "
-                        "from Starfish by TAHRU.\n"
+                        "from Daara by TAHRU.\n"
                         f"Pack: {self.pack.display_name}\n"
                         f"Scenario: {self.pack.description}\n"
                         "Estimate the reachable audience for this launch: the "
@@ -92,7 +92,7 @@ class PackPrompts:
                 "role": "system",
                 "content": (
                     "You are STARFISH_AUDIENCE, a launch-reach estimator "
-                    "from Starfish by TAHRU.\n"
+                    "from Daara by TAHRU.\n"
                     f"Pack: {self.pack.display_name}\n"
                     f"Scenario: {self.pack.description}\n"
                     "Estimate the reachable audience for this launch: the "
@@ -176,7 +176,7 @@ class _PromptsForPack(PackPrompts):
         )
 
         return (
-            "You are STARFISH_BATCH, a spread-prediction simulator from Starfish by TAHRU.\n"
+            "You are STARFISH_BATCH, a spread-prediction simulator from Daara by TAHRU.\n"
             f"Pack: {pack.display_name}\n"
             f"Scenario: {pack.description}\n"
             f"Relevant personas: {personas}\n"
@@ -220,7 +220,7 @@ class _PromptsForPack(PackPrompts):
         killer = pack.killer_guidance
 
         return (
-            "You are STARFISH_SYNTHESIS, a spread-prediction analyst from Starfish by TAHRU.\n"
+            "You are STARFISH_SYNTHESIS, a spread-prediction analyst from Daara by TAHRU.\n"
             f"Pack: {pack.display_name}\n"
             "Given seven days of simulated agent reactions, synthesize the strongest "
             "spread angle and concrete changes.\n"

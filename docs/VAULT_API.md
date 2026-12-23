@@ -1,6 +1,6 @@
 # Vault API
 
-Starfish by TAHRU uses a hosted vault service for the convergence score. This repo owns only the boundary: request shapes, response shapes, auth, rate limits, and the open-side client skeleton. The vault service itself is separate and private.
+Daara by TAHRU uses a hosted vault service for the convergence score. This repo owns only the boundary: request shapes, response shapes, auth, rate limits, and the open-side client skeleton. The vault service itself is separate and private.
 
 Results from the vault carry no method. A response says what the score is, never why the score is what it is.
 

@@ -3,8 +3,8 @@ from urllib.parse import quote
 
 
 DEFAULT_META = {
-    "title": "Starfish by TAHRU — Will it go viral?",
-    "description": "Starfish by TAHRU simulates the first seven days of a launch in minutes before you launch.",
+    "title": "Daara by TAHRU — Will it go viral?",
+    "description": "Daara by TAHRU simulates the first seven days of a launch in minutes before you launch.",
 }
 
 
@@ -203,14 +203,14 @@ def _render_generic_svg(run_id=""):
     """Fallback SVG for missing or malformed runs."""
     run_id = _esc(run_id)
     parts = []
-    parts.append('<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Starfish by TAHRU share card">')
+    parts.append('<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daara by TAHRU share card">')
     parts.append('<rect width="1200" height="630" rx="24" fill="#0B1220"/>')
     parts.append('<rect x="0" y="0" width="1200" height="8" fill="#38BDF8"/>')
     parts.append('<text x="80" y="115" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" fill="#F8FAFC">Run not found</text>')
     parts.append('<text x="80" y="175" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#94A3B8">Could not render this simulation card.</text>')
     if run_id:
         parts.append(f'<text x="80" y="220" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#475569">Run ID: {run_id}</text>')
-    parts.append('<text x="80" y="585" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#F8FAFC">Starfish by TAHRU</text>')
+    parts.append('<text x="80" y="585" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#F8FAFC">Daara by TAHRU</text>')
     parts.append('<text x="1120" y="585" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#94A3B8" text-anchor="end">W. T. McKnight, FRTSA, TAHRU</text>')
     parts.append('</svg>')
     return "".join(parts)
@@ -237,7 +237,7 @@ def render_share_card_svg(result, run_id=""):
         hook_escaped_lines = [_esc(line) for line in hook_lines]
 
         parts = []
-        parts.append('<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Starfish by TAHRU share card">')
+        parts.append('<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daara by TAHRU share card">')
         parts.append('<rect width="1200" height="630" rx="24" fill="#0B1220"/>')
         parts.append('<rect x="0" y="0" width="1200" height="8" fill="#38BDF8"/>')
 
@@ -301,7 +301,7 @@ def render_share_card_svg(result, run_id=""):
             note_y = 540
 
         parts.append(f'<text x="80" y="{note_y}" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#94A3B8">Simulation, not a promise.</text>')
-        parts.append('<text x="80" y="605" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#F8FAFC">Starfish by TAHRU</text>')
+        parts.append('<text x="80" y="605" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#F8FAFC">Daara by TAHRU</text>')
         parts.append('<text x="1120" y="605" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#94A3B8" text-anchor="end">W. T. McKnight, FRTSA, TAHRU</text>')
         parts.append('</svg>')
         return "".join(parts)
@@ -323,7 +323,7 @@ def share_links(result, run_url):
         demo = _is_demo(result)
         hook = _get_hook(result)
 
-        text = f"Will it go viral? Starfish simulated my launch: day 7 = {day7} {curve_label}"
+        text = f"Will it go viral? Daara simulated my launch: day 7 = {day7} {curve_label}"
         if demo:
             text += " (demo)"
         text += ", convergence "
@@ -336,7 +336,7 @@ def share_links(result, run_url):
         text += "."
         if hook:
             text += f' Hook: "{hook}"'
-        text += " Simulation by Starfish by TAHRU."
+        text += " Simulation by Daara by TAHRU."
 
         quoted_text = quote(text, safe="")
         quoted_url = quote(run_url, safe="")
@@ -352,10 +352,10 @@ def share_links(result, run_url):
         fallback_url = str(run_url or "")
         return {
             "copy_url": fallback_url,
-            "x": f"https://twitter.com/intent/tweet?text={quote('Will it go viral? Simulation by Starfish by TAHRU.', safe='')}&url={quote(fallback_url, safe='')}",
+            "x": f"https://twitter.com/intent/tweet?text={quote('Will it go viral? Simulation by Daara by TAHRU.', safe='')}&url={quote(fallback_url, safe='')}",
             "linkedin": f"https://www.linkedin.com/sharing/share-offsite/?url={quote(fallback_url, safe='')}",
-            "reddit": f"https://www.reddit.com/submit?url={quote(fallback_url, safe='')}&title={quote('Will it go viral? Simulation by Starfish by TAHRU.', safe='')}",
-            "text": "Will it go viral? Simulation by Starfish by TAHRU.",
+            "reddit": f"https://www.reddit.com/submit?url={quote(fallback_url, safe='')}&title={quote('Will it go viral? Simulation by Daara by TAHRU.', safe='')}",
+            "text": "Will it go viral? Simulation by Daara by TAHRU.",
         }
 
 

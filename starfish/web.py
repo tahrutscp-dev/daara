@@ -1,4 +1,4 @@
-"""Slim public FastAPI app for Starfish by TAHRU.
+"""Slim public FastAPI app for Daara by TAHRU.
 
 This module is copied into the public tree and intentionally contains no
 secrets, closed pack definitions, or acquisition code. It exposes a small
@@ -48,7 +48,7 @@ from .share_card import render_share_card_svg
 from .urls import prefix_html, root_path
 from .urls import url as app_url
 
-app = FastAPI(title="Starfish by TAHRU", version="public", root_path=root_path())
+app = FastAPI(title="Daara by TAHRU", version="public", root_path=root_path())
 
 
 @app.middleware("http")

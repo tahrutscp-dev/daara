@@ -222,7 +222,7 @@ def _run_backtest_command(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="starfish",
-        description="Starfish by TAHRU spread simulator",
+        description="Daara by TAHRU spread simulator",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 

@@ -1,4 +1,4 @@
-"""FastAPI smoke tests for the public Starfish web app."""
+"""FastAPI smoke tests for the public Daara web app."""
 
 from __future__ import annotations
 

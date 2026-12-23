@@ -109,7 +109,8 @@ a:hover { text-decoration: underline; }
   font-size: 0.85rem;
   font-weight: 400;
 }
-.brand-name { font-weight: 700; }
+.brand-name { font-weight: 700; white-space: nowrap; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .nav {
   display: flex;
   flex-wrap: wrap;
@@ -149,6 +150,7 @@ p { margin: 0.5rem 0 1rem; }
   font-weight: 700;
 }
 .summary { color: #e6edf3; }
+.reading-note { color: #cbd5e1; max-width: 860px; }
 .table-wrap {
   overflow-x: auto;
   border: 1px solid rgba(45, 212, 175, 0.22);
@@ -232,14 +234,14 @@ def render_backtests_page(results: dict | None = None) -> str:
     parts.append("<head>")
     parts.append('  <meta charset="utf-8">')
     parts.append('  <meta name="viewport" content="width=device-width, initial-scale=1">')
-    parts.append("  <title>Backtests — Starfish by TAHRU</title>")
+    parts.append("  <title>Backtests — Daara by TAHRU</title>")
     parts.append(f'  <link rel="icon" href="{_esc(FAVICON_HREF)}">')
-    parts.append('  <meta name="description" content="Starfish backtests: proof before promises, scored against launches that already happened.">')
-    parts.append('  <meta property="og:title" content="Backtests — Starfish by TAHRU">')
+    parts.append('  <meta name="description" content="Daara backtests: proof before promises, scored against launches that already happened.">')
+    parts.append('  <meta property="og:title" content="Backtests — Daara by TAHRU">')
     parts.append('  <meta property="og:description" content="Proof before promises: simulations scored against launches that already happened.">')
     parts.append('  <meta property="og:type" content="website">')
     parts.append('  <meta name="twitter:card" content="summary_large_image">')
-    parts.append('  <meta name="twitter:title" content="Backtests — Starfish by TAHRU">')
+    parts.append('  <meta name="twitter:title" content="Backtests — Daara by TAHRU">')
     parts.append('  <meta name="twitter:description" content="Proof before promises: simulations scored against launches that already happened.">')
     parts.append("  <style>")
     parts.append(_STYLE)
@@ -255,8 +257,10 @@ def render_backtests_page(results: dict | None = None) -> str:
         '<polygon points="20,2 24,16 38,16 26,26 30,40 20,32 10,40 14,26 2,16 16,16" fill="#2dd4bf"></polygon>'
         "</svg>"
     )
+    parts.append('<div class="brand-text">')
     parts.append('<div class="breadcrumb">tahru.com / starfish</div>')
-    parts.append('<div class="brand-name">Starfish by TAHRU</div>')
+    parts.append('<div class="brand-name">Daara by TAHRU</div>')
+    parts.append("</div>")
     parts.append("</div>")
     parts.append('<nav class="nav">')
     parts.append('<a href="/">Home</a>')
@@ -269,26 +273,11 @@ def render_backtests_page(results: dict | None = None) -> str:
     parts.append('<main class="container">')
     parts.append("<h1>Proof before promises</h1>")
     parts.append(
-        '<p class="lede">Starfish rehearses launches. Backtests check the rehearsal against launches that already happened. '
+        '<p class="lede">Daara rehearses launches. Backtests check the rehearsal against launches that already happened. '
         "We take a real launch, hide the outcome, run the simulation on what the world saw at launch, and publish how close it lands. "
         "Honest numbers, good or bad.</p>"
     )
 
-    parts.append('<section class="note">')
-    parts.append("<h2>Method note</h2>")
-    parts.append(
-        "<p>Outcome hidden from the simulation; inputs as they stood at launch; simulation takes minutes; predicted curve is day 1/3/7.</p>"
-    )
-    parts.append("</section>")
-
-    parts.append('<section class="limits">')
-    parts.append("<h2>Honest limits</h2>")
-    parts.append(
-        "<p>Small sample; actual totals are measured months or years after launch, a longer window than seven days, "
-        "so direction (viral / steady / flat) is a rough signal, not precision; where the day 1/3/7 curve was not recorded, "
-        "no curve error is scored; mock/demo results prove the plumbing, not accuracy; predictions are simulations, not validated probabilities.</p>"
-    )
-    parts.append("</section>")
 
     cases = None
     if isinstance(results, dict):
@@ -329,11 +318,16 @@ def render_backtests_page(results: dict | None = None) -> str:
             summary_text += f"; mean day-7 error where recorded {_fmt_pct(mean_abs_pct_error_day7)}"
         parts.append(f'<p class="summary">{summary_text}</p>')
 
+        parts.append(
+            '<p class="reading-note">Read the direction first. The predicted number is the crowd the launch could reach in its first week; '
+            "the actual is the whole life of the repo, years of growth. Different windows, on purpose: "
+            "the claim Daara makes is the direction.</p>"
+        )
         parts.append('<div class="table-wrap"><table>')
         parts.append("<thead><tr>")
         parts.append(
-            '<th>Case (repo)</th><th>Launched</th><th>Predicted day 7</th><th>Actual total (as of date)</th>'
-            '<th>Direction: predicted / actual (match or miss)</th><th>Day-7 error</th>'
+            '<th>Case (repo)</th><th>Direction — called / actual</th><th>Launched</th>'
+            '<th>Predicted reach by day 7</th><th>Actual stars, whole life to date</th><th>Day-7 error</th>'
         )
         parts.append("</tr></thead><tbody>")
 
@@ -374,8 +368,8 @@ def render_backtests_page(results: dict | None = None) -> str:
             error_display = _fmt_pct(error_pct, "not recorded")
 
             parts.append(
-                f"<tr><td>{_esc(repo)}</td><td>{_esc(launch_date)}</td><td>{predicted_day7_display}</td>"
-                f"<td>{actual_display}</td><td>{direction_display}</td><td>{error_display}</td></tr>"
+                f"<tr><td>{_esc(repo)}</td><td>{direction_display}</td><td>{_esc(launch_date)}</td>"
+                f"<td>{predicted_day7_display}</td><td>{actual_display}</td><td>{error_display}</td></tr>"
             )
 
         parts.append("</tbody></table></div>")
@@ -398,11 +392,27 @@ def render_backtests_page(results: dict | None = None) -> str:
             parts.append("</div>")
         parts.append("</div>")
 
+    parts.append('<section class="note">')
+    parts.append("<h2>Method note</h2>")
+    parts.append(
+        "<p>Outcome hidden from the simulation; inputs as they stood at launch; simulation takes minutes; predicted curve is day 1/3/7.</p>"
+    )
+    parts.append("</section>")
+
+    parts.append('<section class="limits">')
+    parts.append("<h2>Honest limits</h2>")
+    parts.append(
+        "<p>Small sample; actual totals are measured months or years after launch, a longer window than seven days, "
+        "so direction (viral / steady / flat) is a rough signal, not precision; where the day 1/3/7 curve was not recorded, "
+        "no curve error is scored; mock/demo results prove the plumbing, not accuracy; predictions are simulations, not validated probabilities.</p>"
+    )
+    parts.append("</section>")
+
     parts.append("</main>")
 
     parts.append('<footer class="site-footer">')
     parts.append('<div class="footer-inner">')
-    parts.append("<div>Starfish by TAHRU — W. T. McKnight, FRTSA, TAHRU</div>")
+    parts.append("<div>Daara by TAHRU — W. T. McKnight, FRTSA, TAHRU</div>")
     parts.append("<div>Part of the TAHRU ecosystem at tahru.com.</div>")
     parts.append("</div>")
     parts.append("</footer>")

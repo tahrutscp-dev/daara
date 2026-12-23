@@ -187,17 +187,27 @@ def _verdict(
         return ""
     shares = counts["shares"]
     pushback = counts["pushback"]
-    label = curve_label.lower()
+    # Job 055: the day-7 number is the reachable crowd the simulation
+    # moves through, not a forecast of the curve's unit (stars, readers,
+    # buyers) actually collected — phrase it as reach, never as the
+    # unit achieved by day 7. curve_label stays in the signature for
+    # callers; the sentence no longer spends it as an achievement.
     if reachable > 0 and day7_value >= reachable:
-        lead = f"a full-reach run — {day7_value:,} {label} by day 7, the whole reachable audience"
+        lead = (
+            "a full-reach run — the crowd reaches the whole reachable "
+            f"audience of {reachable:,} inside seven days"
+        )
     elif reachable > 0 and day7_value >= reachable * 0.5:
-        lead = f"a strong run — {day7_value:,} {label} by day 7, over half the reachable audience"
+        lead = (
+            f"a strong run — the crowd reaches {day7_value:,} inside seven "
+            f"days, over half the reachable audience of {reachable:,}"
+        )
     elif day7_value >= 1000:
-        lead = f"a viral-leaning run — {day7_value:,} {label} by day 7"
+        lead = f"a viral-leaning run — the crowd reaches {day7_value:,} inside seven days"
     elif day7_value >= 100:
-        lead = f"a steady run — {day7_value:,} {label} by day 7"
+        lead = f"a steady run — the crowd reaches {day7_value:,} inside seven days"
     else:
-        lead = f"a flat run — {day7_value:,} {label} by day 7"
+        lead = f"a flat run — the crowd reaches {day7_value:,} inside seven days"
     return (
         f"Verdict: {lead}, on {shares} shares against {pushback} pushbacks "
         f"from the crowd."

@@ -99,14 +99,14 @@ def render_prediction_page(prediction=None):
         + '<html lang="en">'
         + "<head>"
         + '<meta charset="utf-8">'
-        + "<title>Starfish predicts itself — Starfish by TAHRU</title>"
+        + "<title>Daara predicts itself — Daara by TAHRU</title>"
         + '<link rel="icon" href="' + favicon_href + '">'
-        + '<meta name="description" content="Starfish predicts its own launch, published before launch day. Meet, fall short, or beat it in public.">'
-        + '<meta property="og:title" content="Starfish predicts itself — Starfish by TAHRU">'
+        + '<meta name="description" content="Daara predicts its own launch, published before launch day. Meet, fall short, or beat it in public.">'
+        + '<meta property="og:title" content="Daara predicts itself — Daara by TAHRU">'
         + '<meta property="og:description" content="The prediction publishes before launch. Then we meet it, fall short, or beat it in public.">'
         + '<meta property="og:type" content="website">'
         + '<meta name="twitter:card" content="summary_large_image">'
-        + '<meta name="twitter:title" content="Starfish predicts itself — Starfish by TAHRU">'
+        + '<meta name="twitter:title" content="Daara predicts itself — Daara by TAHRU">'
         + '<meta name="twitter:description" content="The prediction publishes before launch. Then we meet it, fall short, or beat it in public.">'
         + "<style>"
         + "body{background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:0;line-height:1.5}"
@@ -128,7 +128,7 @@ def render_prediction_page(prediction=None):
         + "</head>"
         + "<body>"
         + "<header>"
-        + '<div class="brand">Starfish by TAHRU</div>'
+        + '<div class="brand">Daara by TAHRU</div>'
         + '<div class="breadcrumb">tahru.com / starfish</div>'
         + "<nav>"
         + '<a href="/">Home</a>'
@@ -138,16 +138,16 @@ def render_prediction_page(prediction=None):
         + "</nav>"
         + "</header>"
         + "<main>"
-        + "<h1>Starfish predicts itself</h1>"
-        + '<p class="lede">We run Starfish on Starfish, publish the prediction timestamped before launch day, then meet it, fall short, or beat it in public.</p>'
+        + "<h1>Daara predicts itself</h1>"
+        + '<p class="lede">We run Daara on Daara, publish the prediction timestamped before launch day, then meet it, fall short, or beat it in public.</p>'
         + prediction_section
         + '<section class="method-note">'
         + "<h2>Method note</h2>"
-        + "<p>Starfish simulates the first seven days using hundreds of AI agents and fifteen-dimension cards. The published prediction includes the day 1/3/7 curve, top viral hook, three changes, and killer comment. This page keeps the public score.</p>"
+        + "<p>Daara simulates the first seven days using hundreds of AI agents and fifteen-dimension cards. The published prediction includes the day 1/3/7 curve, top viral hook, three changes, and killer comment. This page keeps the public score.</p>"
         + "</section>"
         + '<section class="limits">'
         + "<h2>Honest limits</h2>"
-        + "<p>Starfish is a simulation, not a validated probability forecast. One launch is one data point. We show honest numbers good or bad.</p>"
+        + "<p>Daara is a simulation, not a validated probability forecast. One launch is one data point. We show honest numbers good or bad.</p>"
         + "</section>"
         + "</main>"
         + "<footer>"

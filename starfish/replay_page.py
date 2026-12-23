@@ -132,7 +132,8 @@ a:hover { text-decoration: underline; }
   font-size: 0.85rem;
   font-weight: 400;
 }
-.brand-name { font-weight: 700; }
+.brand-name { font-weight: 700; white-space: nowrap; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .nav {
   display: flex;
   flex-wrap: wrap;
@@ -292,11 +293,11 @@ def render_replay_page(result: dict | None = None, run_id: str = "") -> str:
     parts.append("<head>")
     parts.append('  <meta charset="utf-8">')
     parts.append('  <meta name="viewport" content="width=device-width, initial-scale=1">')
-    parts.append("  <title>Run replay — Starfish by TAHRU</title>")
+    parts.append("  <title>Run replay — Daara by TAHRU</title>")
     parts.append(f'  <link rel="icon" href="{_esc(FAVICON_HREF)}">')
     _card_url = app_url(f"/runs/{run_id_s}/card.svg") if run_id_s else ""
     parts.append("  " + meta_tags(
-        "Run replay — Starfish by TAHRU",
+        "Run replay — Daara by TAHRU",
         "Will it go viral? Read the simulated launch argument day by day.",
         image_url=_card_url,
     ))
@@ -314,8 +315,10 @@ def render_replay_page(result: dict | None = None, run_id: str = "") -> str:
         '<polygon points="20,2 24,16 38,16 26,26 30,40 20,32 10,40 14,26 2,16 16,16" fill="#2dd4bf"></polygon>'
         "</svg>"
     )
+    parts.append('<div class="brand-text">')
     parts.append('<div class="breadcrumb">tahru.com / starfish</div>')
-    parts.append('<div class="brand-name">Starfish</div>')
+    parts.append('<div class="brand-name">Daara</div>')
+    parts.append("</div>")
     parts.append("</div>")
     parts.append('<nav class="nav">')
     parts.append('<a href="/">Home</a>')
@@ -565,7 +568,7 @@ def render_replay_page(result: dict | None = None, run_id: str = "") -> str:
 
     parts.append('<footer class="site-footer">')
     parts.append('<div class="footer-inner">')
-    parts.append("<div>TAHRU / Starfish</div>")
+    parts.append("<div>TAHRU / Daara</div>")
     parts.append("<div>Byline: W. T. McKnight, FRTSA, TAHRU</div>")
     parts.append("</div>")
     parts.append("</footer>")

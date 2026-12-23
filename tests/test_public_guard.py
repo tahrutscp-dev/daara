@@ -1,4 +1,4 @@
-"""Guard tests for the public Starfish tree.
+"""Guard tests for the public Daara tree.
 
 This file intentionally contains forbidden strings in its own source, so the
 scan excludes this file by resolved path and also excludes its diff when

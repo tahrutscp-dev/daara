@@ -1,10 +1,10 @@
-# Starfish by TAHRU
+# Daara by TAHRU
 
-**An AI simulator that predicts whether your launch goes viral.** Starfish rehearses your launch in front of a synthetic crowd of 100 to 1,000 agents and shows you the first seven days, in minutes, before you ship it.
+**An AI simulator that predicts whether your launch goes viral.** Daara rehearses your launch in front of a synthetic crowd of 100 to 1,000 agents and shows you the first seven days, in minutes, before you ship it.
 
 ## What it does
 
-Paste a repo, a README, or an idea. Starfish spins up a synthetic crowd of agents and simulates the next seven days in minutes. You get a viral curve for day 1, day 3, and day 7, the strongest hook, three concrete fixes before launch, the sharpest comment from the crowd, and a full transcript of who said what and why.
+Paste a repo, a README, or an idea. Daara spins up a synthetic crowd of agents and simulates the next seven days in minutes. You get a viral curve for day 1, day 3, and day 7, the strongest hook, three concrete fixes before launch, the sharpest comment from the crowd, and a full transcript of who said what and why.
 
 ## Demo
 
@@ -28,7 +28,7 @@ Web app:
 
 ## Bring your own key
 
-Starfish can talk to DeepSeek, OpenAI, Anthropic, or any OpenAI-compatible endpoint. Set STARFISH_API_KEY in your environment. The mock mode still works without a key if you just want to feel the shape of the tool.
+Daara can talk to DeepSeek, OpenAI, Anthropic, or any OpenAI-compatible endpoint. Set STARFISH_API_KEY in your environment. The mock mode still works without a key if you just want to feel the shape of the tool.
 
 ## Run sizes
 
@@ -40,7 +40,7 @@ The web app includes a backtest view for past runs and a prediction view for cur
 
 ## Agent cards
 
-Every agent has a fifteen-dimension card covering traits, habits, platform preferences, emotional posture, and how likely they are to amplify something. Starfish mixes sector-specific crowds with general audiences so the curve is not just one echo chamber.
+Every agent has a fifteen-dimension card covering traits, habits, platform preferences, emotional posture, and how likely they are to amplify something. Daara mixes sector-specific crowds with general audiences so the curve is not just one echo chamber.
 
 ## Open core
 
@@ -48,7 +48,7 @@ This repository is the open-core engine plus the GitHub pack, released under Apa
 
 ## Simulation note
 
-Starfish predictions are simulations, not validated probabilities. The seven-day curve is a creative stress test, not a guarantee of real-world outcomes. Use it to sharpen the work before you publish.
+Daara predictions are simulations, not validated probabilities. The seven-day curve is a creative stress test, not a guarantee of real-world outcomes. Use it to sharpen the work before you publish.
 
 ## Byline
 

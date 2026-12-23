@@ -10,6 +10,7 @@ from .providers import MockChatClient, OpenAICompatibleClient
 from .simulation import (
     SimulationBudget,
     aggregate_curve,
+    default_budget,
     estimate_launch_reach,
     run_days,
     synthesize,
@@ -127,7 +128,7 @@ def run_simulation(
         client = OpenAICompatibleClient(config)
 
     if budget is None:
-        budget = SimulationBudget()
+        budget = default_budget(agent_count)
 
     # Job 049: the pond is a property of the launch, not a constant.
     # No caller-supplied audience means the model estimates it from

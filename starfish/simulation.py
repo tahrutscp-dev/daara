@@ -15,6 +15,23 @@ class SimulationBudget:
     max_tokens: int = 2_000_000
 
 
+def default_budget(agent_count: int) -> SimulationBudget:
+    """The budget for a run nobody gave an explicit one (Job 059).
+
+    A flat cap silently broke the top of the crowd range: calls grow with
+    the crowd (measured ~0.14 provider calls per agent, mock and real
+    alike), so a 2,000-agent run needs ~283 calls and died at the flat 200.
+    The budget now scales with the crowd it has to serve — a quarter call
+    per agent of headroom over the measurement — while the historical
+    floors (200 calls, 2,000,000 tokens) keep small runs exactly as they
+    were. An explicit budget from a caller still wins, untouched.
+    """
+    return SimulationBudget(
+        max_calls=max(200, (agent_count + 3) // 4),
+        max_tokens=max(2_000_000, agent_count * 2_000),
+    )
+
+
 class BudgetExceededError(Exception):
     """Raised when a simulation run exceeds its provider or token budget."""
 

@@ -44,7 +44,7 @@ Every agent has a fifteen-dimension card covering traits, habits, platform prefe
 
 ## Open core
 
-This repository is the open-core engine plus the GitHub pack, released under Apache 2.0. Hosted Pro and additional packs are available at tahru.com/starfish. The local vault convergence score ships with a basic implementation by default. Optional API-call packs can be plugged in; see docs/VAULT_API.md.
+This repository is the open-core engine plus the GitHub pack, released under Apache 2.0. Hosted Pro and additional packs are available at tahru.com/daara. The local vault convergence score ships with a basic implementation by default. Optional API-call packs can be plugged in; see docs/VAULT_API.md.
 
 ## Simulation note
 

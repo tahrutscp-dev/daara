@@ -16,6 +16,19 @@ FAVICON_HREF = (
     "%2067,55%2079,90%2050,68%2021,90%2033,55%205,35%2039,35'%20fill='%23005ea8'/%3E%3C/svg%3E"
 )
 
+
+# Job 057: the house-key token wording lives here so the run page and
+# the run endpoint always say the same words.
+def house_cost_line(agent_count: int) -> str:
+    return f"This run uses {agent_count} of your tokens."
+
+
+def insufficient_tokens_message(agent_count: int, balance: int) -> str:
+    return (
+        f"This run uses {agent_count} of your tokens, but your balance is "
+        f"only {balance} tokens. Buy more tokens on the Buy page."
+    )
+
 # Job 027: the demo chooser and demo result pages share the hosted site's
 # dark theme (same tokens as the landing and replay pages).
 _DEMO_PAGE_STYLE = """
@@ -204,7 +217,7 @@ def _resolve_field_defs(slug, registry_fields):
     return resolved
 
 
-def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
+def render_run_page(demo_only: bool = False, signed_in: bool = False, house_balance: int | None = None) -> str:
     """Return the full HTML document for the Starfish run page."""
     packs = list_packs()
 
@@ -346,6 +359,29 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
         "</section>"
     )
     reach_channel_keys_json = json.dumps([key for key, _ in REACH_CHANNELS]).replace("</", "<\\/")
+
+    # Job 057: the house-key offer block. Rendered only when the
+    # caller passes a balance (house key configured, user signed in);
+    # the page is otherwise exactly as before. The cost line follows
+    # the chosen crowd size in the page script below.
+    if house_balance is None:
+        house_note_html = ""
+        house_balance_json = "null"
+    else:
+        if house_balance < 100:
+            initial_cost_line = insufficient_tokens_message(100, house_balance)
+        else:
+            initial_cost_line = house_cost_line(100)
+        house_note_html = (
+            '<div class="house-note" id="house_note">'
+            f'<p id="house_cost_line">{html.escape(initial_cost_line)}</p>'
+            f'<p class="note">Your balance: {house_balance:,} tokens. '
+            "Runs on Daara's key cost 1 token per agent. "
+            "Runs on your own key cost no tokens. "
+            '<a href="/buy">Buy more tokens</a></p>'
+            "</div>"
+        )
+        house_balance_json = str(house_balance)
 
     page = """<!DOCTYPE html>
 <html lang="en">
@@ -590,6 +626,18 @@ def render_run_page(demo_only: bool = False, signed_in: bool = False) -> str:
       font-size: 0.8rem;
     }
 
+    .house-note {
+      background: rgba(45,212,175,0.08);
+      border: 1px solid var(--hero-border);
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+    }
+
+    .house-note p {
+      margin: 0.25rem 0;
+    }
+
     .spinner {
       display: inline-block;
       width: 20px;
@@ -819,6 +867,8 @@ __PROVIDER_OPTIONS__
           <span>Demo mode — mock provider, no key needed. The result is stamped DEMO and is not a real prediction.</span>
         </label>
 
+__HOUSE_NOTE__
+
         <div class="run-row">
           <button type="button" id="run_button" class="primary">Run simulation</button>
           <span id="demo_badge" class="demo-badge" hidden>DEMO</span>
@@ -906,6 +956,10 @@ __PROVIDER_OPTIONS__
       const PACK_DISPLAY_NAMES = __PACK_DISPLAY_NAMES_JSON__;
       const PACK_FIELD_MAP = __PACK_FIELD_MAP_JSON__;
       const REACH_CHANNEL_KEYS = __REACH_CHANNEL_KEYS_JSON__;
+      const HOUSE_BALANCE = __HOUSE_BALANCE_JSON__;
+      const houseNoteEl = document.getElementById('house_note');
+      const houseCostLineEl = document.getElementById('house_cost_line');
+      const agentCountEl = document.getElementById('agent_count');
 
       const packRadios = Array.from(document.querySelectorAll('input[name="pack"]'));
       const packInputFields = Array.from(document.querySelectorAll('.pack-inputs input, .pack-inputs textarea, .pack-inputs select'));
@@ -991,6 +1045,26 @@ __PROVIDER_OPTIONS__
 
       providerEl.addEventListener('change', syncProvider);
       demoCheckbox.addEventListener('change', syncDemoFields);
+
+      // Job 057: the house-key offer line. It shows only while the
+      // run would go on Daara's key (no key typed, demo off), and its
+      // cost line follows the chosen crowd size.
+      function syncHouseNote() {
+        if (!houseNoteEl || !houseCostLineEl) return;
+        const usesHouse = !demoCheckbox.checked && !apiKeyEl.value.trim();
+        houseNoteEl.hidden = !usesHouse;
+        if (!usesHouse) return;
+        const size = parseInt(agentCountEl.value, 10);
+        if (HOUSE_BALANCE !== null && HOUSE_BALANCE < size) {
+          houseCostLineEl.textContent = "This run uses " + size + " of your tokens, but your balance is only " + HOUSE_BALANCE + " tokens. Buy more tokens on the Buy page.";
+        } else {
+          houseCostLineEl.textContent = "This run uses " + size + " of your tokens.";
+        }
+      }
+      agentCountEl.addEventListener('change', syncHouseNote);
+      apiKeyEl.addEventListener('input', syncHouseNote);
+      demoCheckbox.addEventListener('change', syncHouseNote);
+      syncHouseNote();
 
       const demoQuery = new URLSearchParams(window.location.search);
       if (demoQuery.get('demo') === '1') {
@@ -1384,7 +1458,7 @@ __PROVIDER_OPTIONS__
           return;
         }
 
-        if (!demo && !apiKey) {
+        if (!demo && !apiKey && !houseNoteEl) {
           showError("Add your provider API key, or switch to demo mode.");
           return;
         }
@@ -1501,6 +1575,8 @@ __PROVIDER_OPTIONS__
         .replace("__INITIAL_INPUTS_HEADING__", initial_inputs_heading)
         .replace("__PACK_INPUTS__", pack_inputs_html)
         .replace("__REACH_SECTION__", reach_section_html)
+        .replace("__HOUSE_NOTE__", house_note_html)
+        .replace("__HOUSE_BALANCE_JSON__", house_balance_json)
         .replace("__REACH_CHANNEL_KEYS_JSON__", reach_channel_keys_json)
         .replace("__PACK_DISPLAY_NAMES_JSON__", pack_display_names_json)
         .replace("__PACK_FIELD_MAP_JSON__", pack_field_map_json)
@@ -1535,7 +1611,7 @@ __PROVIDER_OPTIONS__
 # The Starfish demo case points at the private repo, which has no
 # public social image; its card shows the public repo's image instead.
 _DEMO_IMAGE_REPO_OVERRIDES = {
-    "tahrutscp-dev/starfish": "tahrutscp-dev/starfishpub",
+    "tahrutscp-dev/starfish": "tahrutscp-dev/daara",
 }
 
 

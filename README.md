@@ -1,6 +1,6 @@
 # Starfish by TAHRU
 
-Will it go viral? Go viral with purpose.
+**An AI simulator that predicts whether your launch goes viral.** Starfish rehearses your launch in front of a synthetic crowd of 100 to 1,000 agents and shows you the first seven days, in minutes, before you ship it.
 
 ## What it does
 
